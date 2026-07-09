@@ -1,0 +1,2067 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Delamor Car Rentals and Imports — Fleet Manager</title>
+<style>
+  :root{
+    --sidebar-bg:#16212e;
+    --sidebar-bg-2:#1e2c3c;
+    --sidebar-active:#26394c;
+    --sidebar-text:#93a1b3;
+    --teal:#4bb3c4;
+    --teal-dark:#3a97a7;
+    --mint:#2ecfa1;
+    --mint-dark:#22b98d;
+    --navy:#16212e;
+    --text:#1c2430;
+    --muted:#8b95a5;
+    --bg:#eef1f4;
+    --card:#ffffff;
+    --field-bg:#f5f6f8;
+    --border:#e3e6ec;
+    --green:#1c8a5a;
+    --amber:#b8860b;
+    --red:#b3423f;
+  }
+  *{box-sizing:border-box;}
+  html,body{height:100%;}
+  body{
+    margin:0;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    display:flex;
+    min-height:100vh;
+  }
+  button, input, select{font-family:inherit;}
+  button{cursor:pointer;border:none;}
+
+  /* ---------- Sidebar ---------- */
+  .sidebar{
+    width:216px;
+    flex-shrink:0;
+    background:var(--sidebar-bg);
+    color:var(--sidebar-text);
+    display:flex;
+    flex-direction:column;
+    position:sticky;
+    top:0;
+    height:100vh;
+    overflow-y:auto;
+  }
+  .sidebar-top{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:20px 18px 16px;
+  }
+  .logo-glyph{width:26px;height:20px;}
+  .gear-btn{
+    width:28px;height:28px;
+    border-radius:7px;
+    background:rgba(255,255,255,0.06);
+    display:flex;align-items:center;justify-content:center;
+    color:var(--sidebar-text);
+  }
+  .gear-btn:hover{background:rgba(255,255,255,0.12);}
+
+  .nav-group{padding:4px 0 10px;}
+  .nav-item{
+    display:flex;
+    align-items:center;
+    gap:11px;
+    padding:9px 18px;
+    font-size:13px;
+    font-weight:500;
+    color:var(--sidebar-text);
+    cursor:pointer;
+    user-select:none;
+    border-left:3px solid transparent;
+  }
+  .nav-item:hover{background:var(--sidebar-bg-2); color:#fff;}
+  .nav-item.active{background:var(--sidebar-active); color:#fff; border-left-color:var(--teal);}
+  .nav-item .ic{
+    width:24px;height:24px;
+    border-radius:6px;
+    background:rgba(255,255,255,0.06);
+    display:flex;align-items:center;justify-content:center;
+    flex-shrink:0;
+  }
+  .nav-item.active .ic{background:rgba(75,179,196,0.22); color:var(--teal);}
+  .nav-item .caret{margin-left:auto;font-size:10px;opacity:0.7;}
+  .nav-count{
+    margin-left:auto;
+    background:rgba(255,255,255,0.08);
+    color:#c7d0db;
+    font-size:10px;
+    font-weight:700;
+    padding:1px 7px;
+    border-radius:10px;
+  }
+  .nav-item.active .nav-count{background:rgba(75,179,196,0.28); color:#fff;}
+
+  .sub-nav{padding:2px 0 6px;}
+  .sub-nav .nav-item{padding-left:50px; font-size:12.5px;}
+
+  .nav-cta{
+    margin:10px 14px 14px;
+    display:flex;
+    align-items:center;
+    gap:11px;
+    padding:10px 12px;
+    border-radius:8px;
+    background:var(--sidebar-bg-2);
+    cursor:pointer;
+  }
+  .nav-cta:hover{background:var(--sidebar-active);}
+  .nav-cta .ic{
+    width:26px;height:26px;
+    border-radius:7px;
+    background:var(--mint);
+    color:#0e2019;
+    display:flex;align-items:center;justify-content:center;
+    font-weight:700;
+    flex-shrink:0;
+  }
+  .nav-cta .label{color:#fff; font-size:13px; font-weight:600;}
+
+  .sidebar-spacer{flex:1;}
+
+  .sidebar-support{
+    padding:10px 0 18px;
+    border-top:1px solid rgba(255,255,255,0.06);
+    margin-top:6px;
+  }
+  .sidebar-support .nav-item{font-size:12px; color:#75808f;}
+  .sidebar-support .nav-item:hover{color:#fff;}
+
+  /* ---------- Main column ---------- */
+  .main-col{
+    flex:1;
+    min-width:0;
+    display:flex;
+    flex-direction:column;
+  }
+  .topbar{
+    height:66px;
+    background:linear-gradient(120deg, var(--teal) 0%, var(--teal-dark) 100%);
+    color:#fff;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:0 28px;
+    flex-shrink:0;
+  }
+  .topbar-brand{display:flex; align-items:center; gap:10px;}
+  .topbar-mark{
+    width:34px;height:34px;
+    border-radius:8px;
+    background:rgba(255,255,255,0.18);
+    display:flex;align-items:center;justify-content:center;
+    font-weight:700;font-size:14px;
+  }
+  .topbar-brand .name{font-size:16px; font-weight:700; letter-spacing:0.2px; line-height:1.15;}
+  .topbar-brand .sub{font-size:10.5px; letter-spacing:1.2px; text-transform:uppercase; color:rgba(255,255,255,0.8);}
+  .topbar-user{text-align:right; font-size:12px;}
+  .topbar-user .who{font-weight:700; font-size:13px;}
+  .topbar-user .role{font-size:10px; letter-spacing:0.8px; color:rgba(255,255,255,0.75); text-transform:uppercase;}
+  .topbar-user .links{margin-top:2px;}
+  .topbar-user .links span{
+    font-size:10.5px; letter-spacing:0.6px; text-transform:uppercase; color:rgba(255,255,255,0.9);
+    cursor:pointer;
+  }
+  .topbar-user .links span:hover{text-decoration:underline;}
+  .topbar-user .links .sep{margin:0 6px; color:rgba(255,255,255,0.5);}
+
+  .breadcrumb-bar{
+    background:#e8ebef;
+    padding:12px 28px;
+    font-size:11.5px;
+    letter-spacing:0.6px;
+    text-transform:uppercase;
+    color:var(--muted);
+    flex-shrink:0;
+  }
+  .breadcrumb-bar .crumb-link{color:var(--muted); cursor:pointer;}
+  .breadcrumb-bar .crumb-link:hover{color:var(--teal-dark);}
+  .breadcrumb-bar .crumb-current{color:var(--teal-dark); font-weight:700;}
+  .breadcrumb-bar .sep{margin:0 6px; color:#b6bcc5;}
+  .crumb-hidden{display:none !important;}
+
+  .content{
+    flex:1;
+    padding:26px 28px 60px;
+    max-width:1400px;
+    width:100%;
+  }
+  .content-header{
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    margin-bottom:20px;
+    flex-wrap:wrap;
+    gap:10px;
+  }
+  .page-title{
+    font-family:Georgia,"Times New Roman",serif;
+    font-weight:400;
+    font-size:30px;
+    color:var(--navy);
+    margin:0;
+  }
+  .btn-ghost{
+    background:#fff;
+    color:var(--navy);
+    padding:9px 16px;
+    border-radius:8px;
+    font-size:13px;
+    font-weight:600;
+    border:1px solid var(--border);
+  }
+  .btn-ghost:hover{background:var(--field-bg);}
+
+  /* ---------- Stats + toolbar ---------- */
+  .stats-bar{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:14px;
+    margin-bottom:18px;
+  }
+  .stat-card{
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:10px;
+    padding:14px 16px;
+  }
+  .stat-card .label{
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:0.8px;
+    color:var(--muted);
+    margin-bottom:6px;
+  }
+  .stat-card .value{
+    font-size:22px;
+    font-weight:700;
+    color:var(--navy);
+  }
+
+  .toolbar{
+    display:flex;
+    gap:12px;
+    flex-wrap:wrap;
+    align-items:center;
+    margin-bottom:18px;
+  }
+  .toolbar input[type="text"]{
+    flex:1;
+    min-width:220px;
+    padding:10px 14px;
+    border-radius:8px;
+    border:1px solid var(--border);
+    font-size:14px;
+    background:#fff;
+  }
+  .toolbar select{
+    padding:10px 14px;
+    border-radius:8px;
+    border:1px solid var(--border);
+    font-size:14px;
+    background:#fff;
+    color:var(--text);
+  }
+  .toolbar input:focus, .toolbar select:focus{
+    outline:2px solid var(--teal);
+    outline-offset:1px;
+  }
+  .result-count{font-size:13px; color:var(--muted); white-space:nowrap;}
+
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(280px,1fr));
+    gap:18px;
+  }
+  .card{
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:12px;
+    overflow:hidden;
+    display:flex;
+    flex-direction:column;
+    transition:transform 0.15s ease, box-shadow 0.15s ease;
+    cursor:pointer;
+  }
+  .card:hover{transform:translateY(-3px); box-shadow:0 10px 24px rgba(15,27,45,0.10);}
+  .card-media{
+    height:140px;
+    background:linear-gradient(135deg,#22344f,#0f1b2d);
+    position:relative;
+    display:flex;align-items:center;justify-content:center;
+    overflow:hidden;
+  }
+  .badge{
+    position:absolute; top:10px; right:10px;
+    font-size:10.5px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px;
+    padding:4px 10px; border-radius:20px; color:#fff;
+    z-index:2;
+  }
+  .badge.available{background:var(--green);}
+  .badge.reserved{background:var(--amber);}
+  .badge.sold{background:var(--red);}
+  .badge.confirmed{background:var(--teal-dark);}
+  .badge.pending{background:var(--amber);}
+  .badge.completed{background:var(--green);}
+  .badge.cancelled{background:var(--red);}
+
+  .card-body{padding:14px 16px 16px; flex:1; display:flex; flex-direction:column; gap:7px;}
+  .card-title{font-size:15px; font-weight:700; color:var(--navy);}
+  .card-sub{font-size:12.5px; color:var(--muted);}
+  .card-meta{display:flex; gap:8px; flex-wrap:wrap; font-size:11.5px; color:var(--muted); margin-top:2px;}
+  .card-meta span{background:var(--field-bg); padding:3px 8px; border-radius:6px;}
+  .card-price{
+    margin-top:auto; padding-top:9px;
+    display:flex; justify-content:space-between; align-items:center;
+    border-top:1px solid var(--border);
+  }
+  .price{font-size:17px; font-weight:700; color:var(--navy);}
+  .stock{font-size:11px; color:var(--muted);}
+
+  .empty-state{margin:60px auto; text-align:center; color:var(--muted);}
+
+  /* ---------- Detail modal ---------- */
+  .overlay{
+    position:fixed; inset:0; background:rgba(15,27,45,0.55);
+    display:none; align-items:center; justify-content:center; padding:20px; z-index:50;
+  }
+  .overlay.open{display:flex;}
+  .modal{
+    background:#fff; border-radius:14px; width:100%; max-width:560px;
+    max-height:90vh; overflow-y:auto; padding:26px; position:relative;
+  }
+  .modal-close{
+    position:absolute; top:16px; right:16px;
+    background:var(--field-bg); width:30px; height:30px; border-radius:50%;
+    font-size:15px; color:var(--muted);
+  }
+  .modal h2{margin:0 0 4px; color:var(--navy); font-size:21px;}
+  .modal .modal-sub{color:var(--muted); font-size:13.5px; margin-bottom:18px;}
+  .detail-grid{display:grid; grid-template-columns:1fr 1fr; gap:10px 16px; margin-bottom:18px;}
+  .detail-item{padding:10px 12px; background:var(--field-bg); border-radius:8px; border:1px solid var(--border);}
+  .detail-item .k{font-size:10.5px; text-transform:uppercase; letter-spacing:0.5px; color:var(--muted); margin-bottom:2px;}
+  .detail-item .v{font-size:14px; font-weight:600; color:var(--navy);}
+  .form-actions{margin-top:20px; display:flex; justify-content:flex-end; gap:10px;}
+  .btn-secondary{
+    background:var(--field-bg); color:var(--navy); padding:9px 16px; border-radius:8px;
+    font-weight:600; font-size:13px; border:1px solid var(--border);
+  }
+
+  /* ---------- New Vehicle form view ---------- */
+  .form-layout{
+    display:grid;
+    grid-template-columns:1fr 300px;
+    gap:20px;
+    align-items:start;
+  }
+  .panel{
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:12px;
+    padding:22px 24px;
+    margin-bottom:20px;
+  }
+  .panel-title{
+    font-size:11.5px; font-weight:700; letter-spacing:1px; text-transform:uppercase;
+    color:var(--muted); margin:0 0 16px;
+  }
+  .field-grid{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:14px 16px;
+  }
+  .field-grid.cols-3{grid-template-columns:repeat(3,1fr);}
+  .field-grid.cols-2{grid-template-columns:repeat(2,1fr);}
+  .field-grid.cols-1{grid-template-columns:1fr;}
+  .field-box{
+    background:var(--field-bg);
+    border:1px solid var(--border);
+    border-radius:8px;
+    padding:9px 12px;
+  }
+  .field-box label{
+    display:block;
+    font-size:10px;
+    font-weight:700;
+    letter-spacing:0.6px;
+    text-transform:uppercase;
+    color:var(--muted);
+    margin-bottom:3px;
+  }
+  .field-box input, .field-box select{
+    width:100%;
+    border:none;
+    background:transparent;
+    font-size:14px;
+    font-weight:600;
+    color:var(--navy);
+    padding:0;
+    outline:none;
+  }
+  .field-box input::placeholder{
+    color:#a9b1bd;
+    font-weight:500;
+  }
+  .field-box.static .v{font-size:14px; font-weight:600; color:var(--navy);}
+  .field-box.static .hint{font-size:11.5px; color:var(--muted); font-weight:500;}
+
+  .status-radios{display:flex; flex-direction:column; gap:10px;}
+  .status-radio{display:flex; align-items:center; gap:9px; cursor:pointer; font-size:13.5px; color:var(--text);}
+  .status-radio input{accent-color:var(--teal); width:16px; height:16px;}
+  .status-dot{width:9px;height:9px;border-radius:50%; flex-shrink:0;}
+  .status-dot.available{background:var(--green);}
+  .status-dot.reserved{background:var(--amber);}
+  .status-dot.sold{background:var(--red);}
+
+  .float-actions{
+    position:fixed;
+    bottom:24px;
+    right:28px;
+    display:flex;
+    gap:10px;
+    z-index:20;
+  }
+  .btn-mint{
+    background:linear-gradient(135deg,var(--mint),var(--mint-dark));
+    color:#0e2019;
+    padding:12px 26px;
+    border-radius:8px;
+    font-weight:700;
+    font-size:14px;
+    box-shadow:0 8px 20px rgba(46,207,161,0.35);
+  }
+  .btn-mint:hover{filter:brightness(1.04);}
+
+  .view{display:none;}
+  .view.active{display:block;}
+
+  .demo-tag{
+    position:fixed; bottom:16px; left:230px;
+    background:var(--navy); color:#fff; font-size:11px;
+    padding:6px 12px; border-radius:20px; opacity:0.85; letter-spacing:0.5px;
+    z-index:5;
+  }
+
+  .toast{
+    position:fixed; bottom:24px; left:50%; transform:translateX(-50%) translateY(20px);
+    background:var(--navy); color:#fff; font-size:13px; padding:10px 18px; border-radius:8px;
+    opacity:0; transition:opacity 0.2s ease, transform 0.2s ease; z-index:100; pointer-events:none;
+  }
+  .toast.show{opacity:1; transform:translateX(-50%) translateY(0);}
+
+  /* ---------- Dashboard ---------- */
+  .dash-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-bottom:20px;}
+  .dash-metric{font-size:26px; font-weight:700; color:var(--navy); margin:4px 0 2px;}
+  .dash-sub{font-size:12px; color:var(--muted);}
+  .dash-columns{display:grid; grid-template-columns:1fr 1fr; gap:20px;}
+
+  .status-bar-track{
+    height:22px; border-radius:11px; overflow:hidden; display:flex;
+    background:var(--field-bg); margin:6px 0 14px;
+  }
+  .status-bar-track .seg{height:100%; transition:width 0.3s ease;}
+  .status-legend{display:flex; gap:20px; flex-wrap:wrap; font-size:12.5px; color:var(--text);}
+  .status-legend .item{display:flex; align-items:center; gap:6px;}
+  .status-legend .dot{width:9px; height:9px; border-radius:50%; flex-shrink:0;}
+  .status-legend b{color:var(--navy);}
+
+  .mini-row{display:flex; align-items:center; gap:10px; padding:9px 0; border-bottom:1px solid var(--border);}
+  .mini-row:last-child{border-bottom:none;}
+  .mini-thumb{
+    width:48px; height:34px; border-radius:6px; overflow:hidden; flex-shrink:0;
+    background:#1b2836; display:flex; align-items:center; justify-content:center;
+  }
+  .mini-thumb img{width:100%; height:100%; object-fit:cover;}
+  .mini-info{flex:1; min-width:0;}
+  .mini-title{font-size:13px; font-weight:600; color:var(--navy); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .mini-sub{font-size:11.5px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .mini-right{font-size:12px; font-weight:700; color:var(--navy); flex-shrink:0; text-align:right;}
+
+  /* ---------- Reporting ---------- */
+  .bar-chart{display:flex; align-items:flex-end; gap:18px; height:170px; padding-top:10px;}
+  .bar-col{flex:1; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; height:100%;}
+  .bar-col .bar{width:100%; max-width:46px; border-radius:6px 6px 0 0; background:linear-gradient(180deg,var(--teal),var(--teal-dark));}
+  .bar-col .bar-value{font-size:11px; font-weight:700; color:var(--navy); margin-bottom:5px;}
+  .bar-col .bar-label{font-size:11px; color:var(--muted); margin-top:8px;}
+
+  .type-row{margin-bottom:16px;}
+  .type-row:last-child{margin-bottom:0;}
+  .type-row .type-head{display:flex; justify-content:space-between; font-size:12.5px; margin-bottom:6px; color:var(--text);}
+  .type-row .type-track{height:10px; border-radius:6px; background:var(--field-bg); overflow:hidden;}
+  .type-row .type-fill{height:100%; background:linear-gradient(90deg,var(--mint),var(--teal)); border-radius:6px;}
+
+  .report-table{width:100%; border-collapse:collapse; font-size:13px;}
+  .report-table th{text-align:left; font-size:10.5px; text-transform:uppercase; letter-spacing:0.5px; color:var(--muted); padding:9px 8px; border-bottom:1px solid var(--border);}
+  .report-table td{padding:10px 8px; border-bottom:1px solid var(--border); color:var(--text);}
+  .report-table tr:last-child td{border-bottom:none;}
+  .report-table tbody tr{cursor:default;}
+
+  /* ---------- Reservations ---------- */
+  .res-table tbody tr{cursor:pointer;}
+  .res-table tbody tr:hover{background:var(--field-bg);}
+  .res-table td, .res-table th{padding:12px 16px;}
+  .res-panel{padding:0; overflow:hidden;}
+  .res-panel .report-table{margin:0;}
+  .static-table tbody tr{cursor:default;}
+  .static-table tbody tr:hover{background:transparent;}
+
+  /* ---------- Leads / Kanban ---------- */
+  .kanban{display:flex; gap:14px; overflow-x:auto; padding-bottom:8px; align-items:flex-start;}
+  .kanban-col{flex:1; min-width:210px; background:var(--field-bg); border-radius:10px; padding:12px;}
+  .kanban-col-head{display:flex; justify-content:space-between; align-items:center; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; color:var(--muted); margin-bottom:10px;}
+  .kanban-col-head .count{background:#fff; border:1px solid var(--border); border-radius:10px; padding:1px 7px; font-size:10.5px; color:var(--text);}
+  .kanban-card{background:#fff; border:1px solid var(--border); border-radius:8px; padding:10px 12px; margin-bottom:10px; cursor:pointer; box-shadow:0 1px 2px rgba(0,0,0,0.04);}
+  .kanban-card:hover{box-shadow:0 4px 10px rgba(0,0,0,0.1);}
+  .kanban-card .lead-name{font-size:13px; font-weight:700; color:var(--navy);}
+  .kanban-card .lead-interest{font-size:11.5px; color:var(--muted); margin:3px 0 8px;}
+  .kanban-card .lead-meta{display:flex; justify-content:space-between; align-items:center; font-size:10.5px; color:var(--muted);}
+  .source-tag{background:var(--field-bg); padding:2px 7px; border-radius:5px; font-size:10px; font-weight:600;}
+  .kanban-card.lost{opacity:0.6;}
+  .stage-pills{display:flex; flex-wrap:wrap; gap:8px; margin-bottom:6px;}
+  .stage-pill{padding:6px 12px; border-radius:20px; border:1px solid var(--border); background:var(--field-bg); font-size:12px; font-weight:600; color:var(--text); cursor:pointer;}
+  .stage-pill.active{background:var(--navy); color:#fff; border-color:var(--navy);}
+  .stage-pill.won{border-color:var(--green);} .stage-pill.won.active{background:var(--green); border-color:var(--green);}
+  .stage-pill.lost{border-color:var(--red);} .stage-pill.lost.active{background:var(--red); border-color:var(--red);}
+
+  /* ---------- Leaderboard ---------- */
+  .leader-row{display:flex; align-items:center; gap:14px; padding:13px 0; border-bottom:1px solid var(--border);}
+  .leader-row:last-child{border-bottom:none;}
+  .leader-rank{width:26px; height:26px; border-radius:50%; background:var(--field-bg); display:flex; align-items:center; justify-content:center; font-weight:700; font-size:12px; color:var(--muted); flex-shrink:0;}
+  .leader-rank.gold{background:#f5d47a; color:#7a5b00;}
+  .leader-rank.silver{background:#dfe3e8; color:#55606e;}
+  .leader-rank.bronze{background:#e8c19a; color:#7a4a1f;}
+  .leader-avatar{width:38px; height:38px; border-radius:50%; background:var(--navy); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:13px; flex-shrink:0;}
+  .leader-info{flex:1; min-width:0;}
+  .leader-name{font-size:14px; font-weight:700; color:var(--navy);}
+  .leader-sub{font-size:11.5px; color:var(--muted);}
+  .leader-stats{text-align:right; flex-shrink:0; min-width:110px;}
+  .leader-units{font-size:16px; font-weight:700; color:var(--navy);}
+  .leader-track{width:120px; height:6px; border-radius:3px; background:var(--field-bg); overflow:hidden; margin-top:6px; margin-left:auto;}
+  .leader-fill{height:100%; background:linear-gradient(90deg,var(--mint),var(--teal));}
+
+  /* ---------- Documents ---------- */
+  .doc-status{display:inline-flex; align-items:center; gap:5px; font-size:12px; font-weight:600;}
+  .doc-status .dot{width:8px; height:8px; border-radius:50%; flex-shrink:0;}
+  .doc-ok .dot{background:var(--green);} .doc-ok{color:var(--green);}
+  .doc-pending .dot{background:var(--amber);} .doc-pending{color:var(--amber);}
+  .doc-missing .dot{background:var(--red);} .doc-missing{color:var(--red);}
+
+  @media (max-width:900px){
+    .sidebar{width:64px;}
+    .label-text, .sidebar-brand-text{display:none;}
+    .nav-item .caret{display:none;}
+    .nav-cta .label{display:none;}
+    .nav-count{display:none;}
+    .form-layout{grid-template-columns:1fr;}
+    .dash-grid, .dash-columns{grid-template-columns:1fr;}
+  }
+  @media (max-width:720px){
+    .stats-bar{grid-template-columns:repeat(2,1fr);}
+    .field-grid{grid-template-columns:repeat(2,1fr) !important;}
+    .demo-tag{left:16px;}
+  }
+  @media (max-width:480px){
+    .detail-grid{grid-template-columns:1fr;}
+    .field-grid{grid-template-columns:1fr !important;}
+  }
+</style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="sidebar-top">
+    <svg class="logo-glyph" viewBox="0 0 26 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M1 16C5 16 5 4 10 4C15 4 15 16 20 16C22 16 23.5 16 25 16" stroke="#4bb3c4" stroke-width="2.2" stroke-linecap="round"/>
+    </svg>
+    <button class="gear-btn" id="settingsBtn" title="Settings">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.6-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+    </button>
+  </div>
+
+  <nav class="nav-group">
+    <div class="nav-item" id="navDashboard" data-nav>
+      <span class="ic"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="12" width="4" height="9"/><rect x="10" y="7" width="4" height="14"/><rect x="17" y="3" width="4" height="18"/></svg></span>
+      <span class="label-text">Dashboard</span>
+    </div>
+    <div class="nav-item" id="navInventory" data-nav>
+      <span class="ic"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg></span>
+      <span class="label-text">Inventory</span>
+      <span class="caret">▾</span>
+    </div>
+    <div class="sub-nav">
+      <div class="nav-item" id="navInvAll">All Vehicles<span class="nav-count" id="navCountAll">—</span></div>
+      <div class="nav-item" id="navInvAvailable">Available<span class="nav-count" id="navCountAvailable">—</span></div>
+      <div class="nav-item" id="navInvReserved">Reserved<span class="nav-count" id="navCountReserved">—</span></div>
+      <div class="nav-item" id="navInvSold">Sold<span class="nav-count" id="navCountSold">—</span></div>
+      <div class="nav-item" id="navInvReporting">Reporting</div>
+    </div>
+  </nav>
+
+  <div class="nav-cta" id="navNewVehicle">
+    <span class="ic">+</span>
+    <span class="label">New Vehicle</span>
+  </div>
+
+  <nav class="nav-group">
+    <div class="nav-item" id="navLeads" data-nav>
+      <span class="ic"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="3.2"/><path d="M5 20c0-3.3 3.1-6 7-6s7 2.7 7 6"/></svg></span>
+      <span class="label-text">Leads</span>
+      <span class="nav-count" id="navCountLeads">—</span>
+    </div>
+    <div class="nav-item" id="navReservations" data-nav>
+      <span class="ic"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.6 12.3 12.7 20a1.6 1.6 0 0 1-2.2 0L4 13.5a1.6 1.6 0 0 1 0-2.2l7.7-7.9a1.6 1.6 0 0 1 1.1-.4H19a1.6 1.6 0 0 1 1.6 1.6v6.3a1.6 1.6 0 0 1-.4 1.1z"/><circle cx="15.5" cy="8.5" r="1.3"/></svg></span>
+      <span class="label-text">Reservations</span>
+    </div>
+    <div class="nav-item" id="navService" data-nav>
+      <span class="ic"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a4 4 0 1 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2-2z"/></svg></span>
+      <span class="label-text">Service</span>
+      <span class="nav-count" id="navCountService">—</span>
+    </div>
+    <div class="nav-item" id="navManage" data-nav>
+      <span class="ic"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8.5"/><path d="M12 8v4l3 2"/></svg></span>
+      <span class="label-text">Manage</span>
+      <span class="caret">▾</span>
+    </div>
+    <div class="sub-nav">
+      <div class="nav-item" id="navSalesTeam">Sales Team</div>
+      <div class="nav-item" id="navDocuments">Documents</div>
+    </div>
+  </nav>
+
+  <nav class="nav-group">
+    <div class="nav-item" data-toast="Entities — demo only">
+      <span class="ic"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></span>
+      <span class="label-text">Entities</span>
+    </div>
+  </nav>
+
+  <div class="sidebar-spacer"></div>
+
+  <div class="sidebar-support">
+    <div class="nav-item" data-toast="Email support — demo only">
+      <span class="ic"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></span>
+      <span class="label-text">Email Support</span>
+    </div>
+    <div class="nav-item" data-toast="Phone support — demo only">
+      <span class="ic"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3 19.5 19.5 0 0 1-6-6 19.8 19.8 0 0 1-3-8.7A2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .3 2 .6 2.9a2 2 0 0 1-.5 2.1L8 10a16 16 0 0 0 6 6l1.3-1.2a2 2 0 0 1 2.1-.5c.9.3 1.9.5 2.9.6a2 2 0 0 1 1.7 2z"/></svg></span>
+      <span class="label-text">720.772.7706</span>
+    </div>
+    <div class="nav-item" data-toast="Remote support — demo only">
+      <span class="ic"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="m15 9-6 6M9 9l6 6"/></svg></span>
+      <span class="label-text">Remote Support</span>
+    </div>
+  </div>
+</aside>
+
+<div class="main-col">
+  <header class="topbar">
+    <div class="topbar-brand">
+      <div class="topbar-mark">DC</div>
+      <div>
+        <div class="name sidebar-brand-text">Delamor Car Rentals and Imports</div>
+        <div class="sub">Fleet Manager</div>
+      </div>
+    </div>
+    <div class="topbar-user">
+      <div class="who">Guest Admin</div>
+      <div class="role">Administrator</div>
+      <div class="links"><span data-toast="Settings — demo only">Settings</span><span class="sep">|</span><span data-toast="Logout — demo only">Logout</span></div>
+    </div>
+  </header>
+
+  <div class="breadcrumb-bar">
+    <span class="crumb-link" id="crumbSection">DASHBOARD</span>
+    <span class="sep" id="crumbSep">›</span>
+    <span class="crumb-current" id="crumbCurrent">OVERVIEW</span>
+  </div>
+
+  <main class="content">
+
+    <!-- ===== Dashboard view ===== -->
+    <section class="view" id="dashboardView">
+      <div class="content-header">
+        <h1 class="page-title">Dashboard</h1>
+        <button class="btn-ghost" id="dashViewReporting">View Full Report</button>
+      </div>
+
+      <div class="stats-bar">
+        <div class="stat-card"><div class="label">Total Fleet</div><div class="value" id="dashTotal">—</div></div>
+        <div class="stat-card"><div class="label">Available</div><div class="value" id="dashAvailable">—</div></div>
+        <div class="stat-card"><div class="label">Reserved</div><div class="value" id="dashReserved">—</div></div>
+        <div class="stat-card"><div class="label">Sold</div><div class="value" id="dashSold">—</div></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">Fleet Status at a Glance</div>
+        <div class="status-bar-track" id="statusBarTrack"></div>
+        <div class="status-legend" id="statusLegend"></div>
+      </div>
+
+      <div class="dash-grid">
+        <div class="panel">
+          <div class="panel-title">Inventory Value</div>
+          <div class="dash-metric" id="dashValue">—</div>
+          <div class="dash-sub">Across available &amp; reserved units</div>
+        </div>
+        <div class="panel">
+          <div class="panel-title">Avg. Days on Lot</div>
+          <div class="dash-metric" id="dashDays">—</div>
+          <div class="dash-sub">All active listings</div>
+        </div>
+        <div class="panel">
+          <div class="panel-title">Active Reservations</div>
+          <div class="dash-metric" id="dashActiveRes">—</div>
+          <div class="dash-sub" id="dashResSub">—</div>
+        </div>
+      </div>
+
+      <div class="dash-columns">
+        <div class="panel">
+          <div class="panel-title">Recently Added</div>
+          <div id="dashRecent"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-title">Upcoming Reservations</div>
+          <div id="dashUpcomingRes"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Inventory list view (All / Available / Reserved / Sold) ===== -->
+    <section class="view" id="inventoryView">
+      <div class="content-header">
+        <h1 class="page-title" id="invPageTitle">Inventory</h1>
+        <button class="btn-ghost" id="resetBtn">Reset Demo Data</button>
+      </div>
+
+      <div class="stats-bar">
+        <div class="stat-card"><div class="label">Total Vehicles</div><div class="value" id="statTotal">—</div></div>
+        <div class="stat-card"><div class="label">Available</div><div class="value" id="statAvailable">—</div></div>
+        <div class="stat-card"><div class="label">Inventory Value</div><div class="value" id="statValue">—</div></div>
+        <div class="stat-card"><div class="label">Avg. Days on Lot</div><div class="value" id="statDays">—</div></div>
+      </div>
+
+      <div class="toolbar">
+        <input type="text" id="searchInput" placeholder="Search by make, model, or VIN..." />
+        <select id="statusFilter">
+          <option value="all">All Statuses</option>
+          <option value="Available">Available</option>
+          <option value="Reserved">Reserved</option>
+          <option value="Sold">Sold</option>
+        </select>
+        <select id="sortSelect">
+          <option value="newest">Sort: Newest Listed</option>
+          <option value="price-asc">Sort: Price (Low to High)</option>
+          <option value="price-desc">Sort: Price (High to Low)</option>
+          <option value="year-desc">Sort: Year (Newest)</option>
+          <option value="mileage-asc">Sort: Mileage (Lowest)</option>
+        </select>
+        <span class="result-count" id="resultCount"></span>
+      </div>
+
+      <div class="grid" id="grid"></div>
+      <div class="empty-state" id="emptyState" style="display:none;">No vehicles match your search.</div>
+    </section>
+
+    <!-- ===== New Vehicle form view ===== -->
+    <section class="view" id="newVehicleView">
+      <div class="content-header">
+        <h1 class="page-title">New Inventory Entry</h1>
+        <button class="btn-ghost" id="cancelNewVehicle">Cancel</button>
+      </div>
+
+      <form id="addForm">
+        <div class="form-layout">
+          <div>
+            <div class="panel">
+              <div class="panel-title">Vehicle Info</div>
+              <div class="field-grid cols-1" style="margin-bottom:14px;">
+                <div class="field-box static">
+                  <label>VIN</label>
+                  <div class="hint">Not required for this demo — decoding is simulated.</div>
+                </div>
+              </div>
+              <div class="field-grid">
+                <div class="field-box">
+                  <label>Year</label>
+                  <input type="number" id="f_year" required min="1990" max="2027" placeholder="2024" />
+                </div>
+                <div class="field-box">
+                  <label>Make</label>
+                  <input type="text" id="f_make" required placeholder="e.g. Toyota" />
+                </div>
+                <div class="field-box">
+                  <label>Model</label>
+                  <input type="text" id="f_model" required placeholder="e.g. Camry" />
+                </div>
+                <div class="field-box">
+                  <label>Trim</label>
+                  <input type="text" id="f_trim" placeholder="e.g. SE" />
+                </div>
+              </div>
+              <div class="field-grid cols-2" style="margin-top:14px;">
+                <div class="field-box">
+                  <label>Odometer</label>
+                  <input type="number" id="f_mileage" required min="0" placeholder="12000" />
+                </div>
+                <div class="field-box">
+                  <label>Color</label>
+                  <input type="text" id="f_color" placeholder="e.g. Midnight Blue" />
+                </div>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-title">Details</div>
+              <div class="field-grid cols-3">
+                <div class="field-box">
+                  <label>Vehicle Type</label>
+                  <select id="f_bodytype">
+                    <option value="sedan">Sedan</option>
+                    <option value="suv">SUV</option>
+                    <option value="truck">Truck</option>
+                  </select>
+                </div>
+                <div class="field-box">
+                  <label>Fuel Type</label>
+                  <select id="f_fuel">
+                    <option value="Gasoline">Gasoline</option>
+                    <option value="Hybrid">Hybrid</option>
+                    <option value="Electric">Electric</option>
+                  </select>
+                </div>
+                <div class="field-box">
+                  <label>Transmission</label>
+                  <select id="f_transmission">
+                    <option value="Automatic">Automatic</option>
+                    <option value="Manual">Manual</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="panel">
+              <div class="panel-title">Sourcing</div>
+              <div class="field-box" style="margin-bottom:14px;">
+                <label>Exporter</label>
+                <input type="text" id="f_exporter" list="exporterList" placeholder="e.g. SBT Japan" />
+                <datalist id="exporterList"></datalist>
+              </div>
+              <div class="field-box">
+                <label>Purchase Price</label>
+                <input type="number" id="f_purchasePrice" min="0" placeholder="18500" />
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-title">Pricing &amp; Status</div>
+              <div class="field-box" style="margin-bottom:14px;">
+                <label>Current Price</label>
+                <input type="number" id="f_price" required min="0" placeholder="24999" />
+              </div>
+
+              <label style="display:block;font-size:10px;font-weight:700;letter-spacing:0.6px;text-transform:uppercase;color:var(--muted);margin-bottom:8px;">Status</label>
+              <div class="status-radios" style="margin-bottom:16px;">
+                <label class="status-radio"><input type="radio" name="f_status" value="Available" checked /><span class="status-dot available"></span>Available</label>
+                <label class="status-radio"><input type="radio" name="f_status" value="Reserved" /><span class="status-dot reserved"></span>Reserved</label>
+                <label class="status-radio"><input type="radio" name="f_status" value="Sold" /><span class="status-dot sold"></span>Sold</label>
+              </div>
+
+              <div class="field-box static" style="margin-bottom:10px;">
+                <label>In Date</label>
+                <div class="v" id="inDateDisplay">—</div>
+              </div>
+              <div class="field-box static">
+                <label>Stock #</label>
+                <div class="hint">Auto-assigned on save</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <!-- ===== Reporting view ===== -->
+    <section class="view" id="reportingView">
+      <div class="content-header">
+        <h1 class="page-title">Reporting</h1>
+      </div>
+
+      <div class="stats-bar">
+        <div class="stat-card"><div class="label">Revenue (YTD)</div><div class="value">$1.97M</div></div>
+        <div class="stat-card"><div class="label">Units Sold (YTD)</div><div class="value">74</div></div>
+        <div class="stat-card"><div class="label">Avg. Days to Sell</div><div class="value">17 days</div></div>
+        <div class="stat-card"><div class="label">Customer Satisfaction</div><div class="value">4.8 / 5</div></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">Units Sold by Month</div>
+        <div class="bar-chart" id="monthlyChart"></div>
+      </div>
+
+      <div class="dash-columns">
+        <div class="panel">
+          <div class="panel-title">Sales by Vehicle Type</div>
+          <div id="typeBreakdown"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-title">Top Performing Makes</div>
+          <table class="report-table">
+            <thead><tr><th>Make</th><th>Units</th><th>Avg Days</th><th>Revenue</th></tr></thead>
+            <tbody id="topMakesBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Reservations view ===== -->
+    <section class="view" id="reservationsView">
+      <div class="content-header">
+        <h1 class="page-title">Reservations</h1>
+        <button class="btn-ghost" data-toast="New reservation — demo only">+ New Reservation</button>
+      </div>
+
+      <div class="stats-bar">
+        <div class="stat-card"><div class="label">Active Now</div><div class="value" id="resActive">—</div></div>
+        <div class="stat-card"><div class="label">Upcoming</div><div class="value" id="resUpcoming">—</div></div>
+        <div class="stat-card"><div class="label">Completed</div><div class="value" id="resCompleted">—</div></div>
+        <div class="stat-card"><div class="label">Reservation Revenue</div><div class="value" id="resRevenue">—</div></div>
+      </div>
+
+      <div class="toolbar">
+        <input type="text" id="resSearch" placeholder="Search by customer or vehicle..." />
+        <select id="resStatusFilter">
+          <option value="all">All Statuses</option>
+          <option value="Confirmed">Confirmed</option>
+          <option value="Pending">Pending</option>
+          <option value="Completed">Completed</option>
+          <option value="Cancelled">Cancelled</option>
+        </select>
+        <span class="result-count" id="resResultCount"></span>
+      </div>
+
+      <div class="panel res-panel">
+        <table class="report-table res-table">
+          <thead><tr><th>Customer</th><th>Vehicle</th><th>Dates</th><th>Location</th><th>Status</th><th style="text-align:right;">Total</th></tr></thead>
+          <tbody id="reservationsBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ===== Leads / Sales Pipeline view ===== -->
+    <section class="view" id="leadsView">
+      <div class="content-header">
+        <h1 class="page-title">Sales Pipeline</h1>
+        <button class="btn-ghost" data-toast="New lead — demo only">+ New Lead</button>
+      </div>
+
+      <div class="stats-bar">
+        <div class="stat-card"><div class="label">Open Leads</div><div class="value" id="leadsOpen">—</div></div>
+        <div class="stat-card"><div class="label">New This Week</div><div class="value" id="leadsNew">—</div></div>
+        <div class="stat-card"><div class="label">Won</div><div class="value" id="leadsWon">—</div></div>
+        <div class="stat-card"><div class="label">Conversion Rate</div><div class="value" id="leadsConversion">—</div></div>
+      </div>
+
+      <div class="kanban" id="leadsKanban"></div>
+    </section>
+
+    <!-- ===== Service Department view ===== -->
+    <section class="view" id="serviceView">
+      <div class="content-header">
+        <h1 class="page-title">Service Department</h1>
+        <button class="btn-ghost" data-toast="New ticket — demo only">+ New Ticket</button>
+      </div>
+
+      <div class="stats-bar">
+        <div class="stat-card"><div class="label">In Progress</div><div class="value" id="svcInProgress">—</div></div>
+        <div class="stat-card"><div class="label">Scheduled</div><div class="value" id="svcScheduled">—</div></div>
+        <div class="stat-card"><div class="label">Completed</div><div class="value" id="svcCompleted">—</div></div>
+        <div class="stat-card"><div class="label">Awaiting Parts</div><div class="value" id="svcAwaiting">—</div></div>
+      </div>
+
+      <div class="toolbar">
+        <select id="svcStatusFilter">
+          <option value="all">All Statuses</option>
+          <option value="Scheduled">Scheduled</option>
+          <option value="In Progress">In Progress</option>
+          <option value="Awaiting Parts">Awaiting Parts</option>
+          <option value="Completed">Completed</option>
+        </select>
+        <span class="result-count" id="svcResultCount"></span>
+      </div>
+
+      <div class="panel res-panel">
+        <table class="report-table res-table">
+          <thead><tr><th>Vehicle</th><th>Service</th><th>Technician</th><th>Date In</th><th>Status</th><th style="text-align:right;">Cost</th></tr></thead>
+          <tbody id="serviceBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ===== Sales Team leaderboard view ===== -->
+    <section class="view" id="salesTeamView">
+      <div class="content-header">
+        <h1 class="page-title">Sales Team</h1>
+      </div>
+
+      <div class="stats-bar">
+        <div class="stat-card"><div class="label">Team Units (MTD)</div><div class="value" id="teamUnits">—</div></div>
+        <div class="stat-card"><div class="label">Team Revenue (MTD)</div><div class="value" id="teamRevenue">—</div></div>
+        <div class="stat-card"><div class="label">Monthly Quota</div><div class="value">12 units</div></div>
+        <div class="stat-card"><div class="label">Avg. Rating</div><div class="value" id="teamRating">—</div></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">Leaderboard — This Month</div>
+        <div id="leaderboardList"></div>
+      </div>
+    </section>
+
+    <!-- ===== Documents view ===== -->
+    <section class="view" id="documentsView">
+      <div class="content-header">
+        <h1 class="page-title">Vehicle Documents</h1>
+      </div>
+
+      <div class="stats-bar">
+        <div class="stat-card"><div class="label">Fully On File</div><div class="value" id="docComplete">—</div></div>
+        <div class="stat-card"><div class="label">Pending Items</div><div class="value" id="docPending">—</div></div>
+        <div class="stat-card"><div class="label">Missing / Expired</div><div class="value" id="docMissing">—</div></div>
+        <div class="stat-card"><div class="label">Compliance Rate</div><div class="value" id="docRate">—</div></div>
+      </div>
+
+      <div class="panel res-panel">
+        <table class="report-table res-table static-table">
+          <thead><tr><th>Vehicle</th><th>Title</th><th>Registration</th><th>Insurance</th><th>Bill of Sale</th><th>Inspection</th></tr></thead>
+          <tbody id="documentsBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- Detail Modal (shared: vehicle detail / reservation detail) -->
+<div class="overlay" id="detailOverlay">
+  <div class="modal" id="detailModal"></div>
+</div>
+
+<div class="float-actions" id="floatActions" style="display:none;">
+  <button type="button" class="btn-ghost" id="cancelNewVehicle2">Cancel</button>
+  <button type="submit" form="addForm" class="btn-mint">Create</button>
+</div>
+
+<div class="toast" id="toast"></div>
+<div class="demo-tag">DEMO DATA — for presentation purposes only</div>
+
+<script>
+const seedCars = [
+  { make:"Toyota", model:"Camry", trim:"XSE", year:2024, price:32450, purchasePrice:24800, exporter:"SBT Japan", mileage:1200, color:"Celestial Silver", status:"Available", vin:"4T1B11HK5RU123456", daysOnLot:5, fuel:"Hybrid", transmission:"Automatic", bodyType:"sedan", image:"https://images.unsplash.com/photo-1621007947382-bb3c3994e3fb" },
+  { make:"Honda", model:"CR-V", trim:"EX-L", year:2023, price:29875, purchasePrice:22600, exporter:"BE FORWARD", mileage:8900, color:"Platinum White", status:"Available", vin:"7FARW2H85PE234567", daysOnLot:18, fuel:"Gasoline", transmission:"Automatic", bodyType:"suv", image:"https://images.unsplash.com/photo-1519641471654-76ce0107ad1b" },
+  { make:"Ford", model:"F-150", trim:"Lariat", year:2022, price:41200, purchasePrice:31500, exporter:"Copart Export", mileage:24500, color:"Agate Black", status:"Reserved", vin:"1FTFW1E53NFA34567", daysOnLot:32, fuel:"Gasoline", transmission:"Automatic", bodyType:"truck" },
+  { make:"Tesla", model:"Model 3", trim:"Long Range", year:2024, price:44990, purchasePrice:35200, exporter:"IAA International", mileage:600, color:"Deep Blue Metallic", status:"Available", vin:"5YJ3E1EA1PF456789", daysOnLot:3, fuel:"Electric", transmission:"Automatic", bodyType:"sedan" },
+  { make:"BMW", model:"3 Series", trim:"330i", year:2021, price:27800, purchasePrice:20900, exporter:"Manheim Export Services", mileage:31200, color:"Alpine White", status:"Sold", vin:"WBA5R1C50MFH56789", daysOnLot:61, fuel:"Gasoline", transmission:"Automatic", bodyType:"sedan" },
+  { make:"Chevrolet", model:"Equinox", trim:"LT", year:2023, price:26340, purchasePrice:19800, exporter:"US Auto Wholesale Direct", mileage:14100, color:"Summit White", status:"Available", vin:"3GNAXUEV2PS678901", daysOnLot:11, fuel:"Gasoline", transmission:"Automatic", bodyType:"suv" },
+  { make:"Subaru", model:"Outback", trim:"Limited", year:2022, price:28995, purchasePrice:21700, exporter:"SBT Japan", mileage:19800, color:"Wilderness Green", status:"Available", vin:"4S4BTGND2N3789012", daysOnLot:9, fuel:"Gasoline", transmission:"Automatic", bodyType:"suv" },
+  { make:"Audi", model:"Q5", trim:"Premium Plus", year:2023, price:47650, purchasePrice:36900, exporter:"Copart Export", mileage:6200, color:"Glacier White", status:"Reserved", vin:"WA1BNAFY5PD890123", daysOnLot:14, fuel:"Gasoline", transmission:"Automatic", bodyType:"suv" },
+  { make:"Mazda", model:"CX-5", trim:"Grand Touring", year:2021, price:24100, purchasePrice:17800, exporter:"BE FORWARD", mileage:38400, color:"Soul Red Crystal", status:"Sold", vin:"JM3KFBDM4M0901234", daysOnLot:74, fuel:"Gasoline", transmission:"Automatic", bodyType:"suv" },
+  { make:"Hyundai", model:"Elantra", trim:"SEL", year:2024, price:22350, purchasePrice:16600, exporter:"Yokohama Motor Trading", mileage:2100, color:"Shimmering Silver", status:"Available", vin:"5NPLM4AG4RH012345", daysOnLot:7, fuel:"Gasoline", transmission:"Automatic", bodyType:"sedan" },
+  { make:"Jeep", model:"Grand Cherokee", trim:"Limited", year:2022, price:36780, purchasePrice:28100, exporter:"IAA International", mileage:22100, color:"Diamond Black", status:"Available", vin:"1C4RJFBG3NC123098", daysOnLot:21, fuel:"Gasoline", transmission:"Automatic", bodyType:"suv" },
+  { make:"Kia", model:"Telluride", trim:"SX", year:2023, price:43990, purchasePrice:33500, exporter:"Manheim Export Services", mileage:9700, color:"Gravity Gray", status:"Reserved", vin:"5XYP5DHC5PG234109", daysOnLot:16, fuel:"Gasoline", transmission:"Automatic", bodyType:"suv" },
+  { make:"Volkswagen", model:"Tiguan", trim:"SE", year:2021, price:21900, purchasePrice:16200, exporter:"SBT Japan", mileage:41200, color:"Pure White", status:"Sold", vin:"3VV2B7AX5MM345210", daysOnLot:58, fuel:"Gasoline", transmission:"Automatic", bodyType:"suv" },
+  { make:"Nissan", model:"Rogue", trim:"SV", year:2024, price:27430, purchasePrice:20600, exporter:"BE FORWARD", mileage:1800, color:"Boulder Gray", status:"Available", vin:"5N1AT3BB5RC456321", daysOnLot:4, fuel:"Gasoline", transmission:"Automatic", bodyType:"suv" },
+  { make:"Lexus", model:"RX 350", trim:"F Sport", year:2023, price:52100, purchasePrice:40800, exporter:"Copart Export", mileage:5400, color:"Ultra White", status:"Available", vin:"2T2HZMDA5PC567432", daysOnLot:12, fuel:"Gasoline", transmission:"Automatic", bodyType:"suv" },
+
+  { make:"Porsche", model:"Panamera", trim:"Turbo S", year:2023, price:118500, purchasePrice:96000, exporter:"Manheim Export Services", mileage:8200, color:"Jet Black Metallic", status:"Available", vin:"WP0AF2A79PL123456", daysOnLot:6, fuel:"Gasoline", transmission:"Automatic", bodyType:"sedan", image:"https://images.unsplash.com/photo-1503376780353-7e6692767b70" },
+  { make:"Chevrolet", model:"Camaro", trim:"SS", year:2022, price:42300, purchasePrice:32700, exporter:"IAA International", mileage:15600, color:"Riverside Blue", status:"Available", vin:"1G1FF1R70N0123457", daysOnLot:19, fuel:"Gasoline", transmission:"Automatic", bodyType:"sedan", image:"https://images.unsplash.com/photo-1552519507-da3b142c6e3d" },
+  { make:"Ford", model:"Mustang", trim:"GT Premium", year:2023, price:48900, purchasePrice:37200, exporter:"Copart Export", mileage:6100, color:"Shadow Black", status:"Sold", vin:"1FA6P8CF5P5123458", daysOnLot:45, fuel:"Gasoline", transmission:"Automatic", bodyType:"sedan", image:"https://images.unsplash.com/photo-1494905998402-395d579af36f" },
+  { make:"Nissan", model:"GT-R", trim:"Premium", year:2022, price:118900, purchasePrice:92500, exporter:"US Auto Wholesale Direct", mileage:9800, color:"Pearl White", status:"Available", vin:"JN1AR5EF5NM123459", daysOnLot:10, fuel:"Gasoline", transmission:"Automatic", bodyType:"sedan", image:"https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7" },
+  { make:"BMW", model:"M4", trim:"Competition", year:2023, price:84300, purchasePrice:66800, exporter:"Manheim Export Services", mileage:5600, color:"Brooklyn Gray", status:"Reserved", vin:"WBS83CJ0XPFL23460", daysOnLot:15, fuel:"Gasoline", transmission:"Automatic", bodyType:"sedan", image:"https://images.unsplash.com/photo-1580273916550-e323be2ae537" },
+  { make:"Mercedes-Benz", model:"AMG GT", trim:"Base", year:2022, price:132700, purchasePrice:104000, exporter:"IAA International", mileage:7300, color:"Jupiter Red", status:"Sold", vin:"WDDYJ7JA5NA123461", daysOnLot:52, fuel:"Gasoline", transmission:"Automatic", bodyType:"sedan", image:"https://images.unsplash.com/photo-1553440569-bcc63803a83d" },
+  { make:"Lamborghini", model:"Huracán", trim:"EVO", year:2023, price:268000, purchasePrice:219000, exporter:"Copart Export", mileage:3100, color:"Giallo Inti", status:"Available", vin:"ZHWUC1ZF9PLA23462", daysOnLot:8, fuel:"Gasoline", transmission:"Automatic", bodyType:"sedan", image:"https://images.unsplash.com/photo-1511919884226-fd3cad34687c" },
+  { make:"Ford", model:"Expedition", trim:"Platinum", year:2023, price:58400, purchasePrice:44600, exporter:"BE FORWARD", mileage:11300, color:"Oxford White", status:"Reserved", vin:"1FMJK1KT5PEA23463", daysOnLot:13, fuel:"Gasoline", transmission:"Automatic", bodyType:"suv", image:"https://images.unsplash.com/photo-1533473359331-0135ef1b58bf" },
+  { make:"Mercedes-Benz", model:"G63 AMG", trim:"Base", year:2023, price:178500, purchasePrice:141000, exporter:"US Auto Wholesale Direct", mileage:6700, color:"Iridium Silver", status:"Sold", vin:"W1NYC7HJ5PX123464", daysOnLot:67, fuel:"Gasoline", transmission:"Automatic", bodyType:"suv", image:"https://images.unsplash.com/photo-1520031441872-265e4ff70366" },
+  { make:"BMW", model:"7 Series", trim:"750i xDrive", year:2022, price:76500, purchasePrice:59800, exporter:"SBT Japan", mileage:22100, color:"Frozen Silver", status:"Available", vin:"WBA7F2C50NG123465", daysOnLot:4, fuel:"Gasoline", transmission:"Automatic", bodyType:"sedan", image:"https://images.unsplash.com/photo-1601362840469-51e4d8d58785" },
+];
+
+const EXPORTERS = ["SBT Japan", "BE FORWARD", "Copart Export", "IAA International", "Manheim Export Services", "Yokohama Motor Trading", "US Auto Wholesale Direct"];
+
+const reservationsData = [
+  { id:1, customer:"James Whitfield", phone:"(720) 555-0138", vehicle:"2024 Tesla Model 3", start:"2026-07-10", end:"2026-07-14", location:"Downtown Branch", status:"Confirmed", dailyRate:89 },
+  { id:2, customer:"Maria Gonzalez", phone:"(720) 555-0192", vehicle:"2023 Honda CR-V", start:"2026-07-08", end:"2026-07-12", location:"Airport Branch", status:"Confirmed", dailyRate:65 },
+  { id:3, customer:"David Chen", phone:"(720) 555-0264", vehicle:"2022 Ford F-150", start:"2026-07-15", end:"2026-07-20", location:"Downtown Branch", status:"Pending", dailyRate:95 },
+  { id:4, customer:"Sarah Patel", phone:"(720) 555-0317", vehicle:"2023 Lexus RX 350", start:"2026-07-05", end:"2026-07-09", location:"Airport Branch", status:"Completed", dailyRate:110 },
+  { id:5, customer:"Tom Reyes", phone:"(720) 555-0448", vehicle:"2023 Kia Telluride", start:"2026-07-12", end:"2026-07-19", location:"Downtown Branch", status:"Confirmed", dailyRate:85 },
+  { id:6, customer:"Linda Osei", phone:"(720) 555-0521", vehicle:"2021 BMW 3 Series", start:"2026-07-02", end:"2026-07-06", location:"Downtown Branch", status:"Completed", dailyRate:79 },
+  { id:7, customer:"Ahmed Hassan", phone:"(720) 555-0673", vehicle:"2024 Nissan Rogue", start:"2026-07-18", end:"2026-07-22", location:"Airport Branch", status:"Pending", dailyRate:70 },
+  { id:8, customer:"Emily Brooks", phone:"(720) 555-0785", vehicle:"2023 Subaru Outback", start:"2026-06-28", end:"2026-07-03", location:"Downtown Branch", status:"Cancelled", dailyRate:72, cancellationReason:"Customer's travel plans changed; rebooked for a later date." },
+  { id:9, customer:"Carlos Diaz", phone:"(720) 555-0839", vehicle:"2022 Jeep Grand Cherokee", start:"2026-07-09", end:"2026-07-15", location:"Airport Branch", status:"Confirmed", dailyRate:88 },
+  { id:10, customer:"Priya Nair", phone:"(720) 555-0912", vehicle:"2024 Toyota Camry", start:"2026-07-11", end:"2026-07-13", location:"Downtown Branch", status:"Confirmed", dailyRate:60 },
+  { id:11, customer:"Marcus Webb", phone:"(720) 555-1074", vehicle:"2023 Porsche Panamera Turbo S", start:"2026-07-20", end:"2026-07-23", location:"Downtown Branch", status:"Pending", dailyRate:410 },
+  { id:12, customer:"Grace Kim", phone:"(720) 555-1186", vehicle:"2023 Audi Q5", start:"2026-06-30", end:"2026-07-04", location:"Airport Branch", status:"Completed", dailyRate:98 },
+];
+
+const monthlySales = [
+  { month:"Feb", units:9, revenue:238000 },
+  { month:"Mar", units:12, revenue:312000 },
+  { month:"Apr", units:8, revenue:205000 },
+  { month:"May", units:14, revenue:368000 },
+  { month:"Jun", units:11, revenue:289000 },
+  { month:"Jul", units:6, revenue:158000 },
+];
+
+const salesByType = [
+  { type:"SUV", pct:48 },
+  { type:"Sedan", pct:34 },
+  { type:"Truck", pct:18 },
+];
+
+const topMakes = [
+  { make:"Toyota", units:23, avgDays:14, revenue:612000 },
+  { make:"Honda", units:19, avgDays:12, revenue:498000 },
+  { make:"Ford", units:15, avgDays:22, revenue:520000 },
+  { make:"BMW", units:9, avgDays:31, revenue:389000 },
+  { make:"Tesla", units:8, avgDays:9, revenue:356000 },
+];
+
+const leadsData = [
+  { id:1, name:"Rachel Kim", phone:"(720) 555-2201", interest:"2024 Tesla Model 3", source:"Website", rep:"Diego Alvarez", stage:"New", created:"2026-07-08" },
+  { id:2, name:"Mike Sullivan", phone:"(720) 555-2214", interest:"SUV under $35k", source:"Walk-in", rep:"Priya Shah", stage:"Contacted", created:"2026-07-05" },
+  { id:3, name:"Angela Torres", phone:"(720) 555-2233", interest:"2023 Honda CR-V", source:"Referral", rep:"Diego Alvarez", stage:"Qualified", created:"2026-07-02" },
+  { id:4, name:"Brian Foster", phone:"(720) 555-2248", interest:"2022 Ford F-150", source:"AutoTrader", rep:"Marcus Lee", stage:"Negotiating", created:"2026-06-28" },
+  { id:5, name:"Nicole Adams", phone:"(720) 555-2255", interest:"Porsche Panamera", source:"Phone", rep:"Priya Shah", stage:"New", created:"2026-07-09" },
+  { id:6, name:"Kevin Wu", phone:"(720) 555-2267", interest:"2023 BMW 3 Series", source:"Website", rep:"Marcus Lee", stage:"Contacted", created:"2026-07-07" },
+  { id:7, name:"Sofia Martinez", phone:"(720) 555-2281", interest:"2024 Toyota Camry", source:"Referral", rep:"Diego Alvarez", stage:"Won", created:"2026-06-20" },
+  { id:8, name:"Derek Johnson", phone:"(720) 555-2295", interest:"2022 Jeep Grand Cherokee", source:"Walk-in", rep:"Priya Shah", stage:"Lost", created:"2026-06-18" },
+  { id:9, name:"Hannah Lee", phone:"(720) 555-2309", interest:"2023 Kia Telluride", source:"Cars.com", rep:"Marcus Lee", stage:"Qualified", created:"2026-07-03" },
+  { id:10, name:"Omar Farouk", phone:"(720) 555-2318", interest:"Lamborghini Huracán", source:"Website", rep:"Diego Alvarez", stage:"New", created:"2026-07-09" },
+  { id:11, name:"Jessica Nguyen", phone:"(720) 555-2327", interest:"2023 Audi Q5", source:"Referral", rep:"Priya Shah", stage:"Negotiating", created:"2026-06-30" },
+  { id:12, name:"Tyler Brooks", phone:"(720) 555-2341", interest:"2021 BMW 3 Series", source:"Walk-in", rep:"Marcus Lee", stage:"Won", created:"2026-06-22" },
+];
+
+const serviceTickets = [
+  { id:1, vehicle:"2024 Toyota Camry", type:"Pre-Sale Inspection", status:"Completed", tech:"Sam Ortiz", dateIn:"2026-07-03", cost:85 },
+  { id:2, vehicle:"2022 Ford F-150", type:"Oil Change & Rotation", status:"In Progress", tech:"Jamie Cole", dateIn:"2026-07-08", cost:120 },
+  { id:3, vehicle:"2023 Honda CR-V", type:"Detailing", status:"Scheduled", tech:"Sam Ortiz", dateIn:"2026-07-11", cost:150 },
+  { id:4, vehicle:"2021 BMW 3 Series", type:"Brake Service", status:"Awaiting Parts", tech:"Jamie Cole", dateIn:"2026-07-06", cost:410 },
+  { id:5, vehicle:"2023 Porsche Panamera Turbo S", type:"Reconditioning", status:"In Progress", tech:"Alex Rivera", dateIn:"2026-07-07", cost:890 },
+  { id:6, vehicle:"2021 Mazda CX-5", type:"Pre-Sale Inspection", status:"Completed", tech:"Sam Ortiz", dateIn:"2026-06-29", cost:85 },
+  { id:7, vehicle:"2023 Kia Telluride", type:"Tire Rotation", status:"Scheduled", tech:"Jamie Cole", dateIn:"2026-07-12", cost:60 },
+  { id:8, vehicle:"2021 Volkswagen Tiguan", type:"Body Work", status:"Completed", tech:"Alex Rivera", dateIn:"2026-06-25", cost:1240 },
+  { id:9, vehicle:"2023 BMW M4 Competition", type:"Detailing", status:"Completed", tech:"Sam Ortiz", dateIn:"2026-07-01", cost:180 },
+  { id:10, vehicle:"2024 Nissan Rogue", type:"Pre-Sale Inspection", status:"Scheduled", tech:"Alex Rivera", dateIn:"2026-07-10", cost:85 },
+];
+
+const salesReps = [
+  { name:"Diego Alvarez", units:14, revenue:412000, rating:4.9, conversion:38 },
+  { name:"Priya Shah", units:11, revenue:358000, rating:4.8, conversion:34 },
+  { name:"Marcus Lee", units:9, revenue:301000, rating:4.7, conversion:29 },
+  { name:"Jenna Park", units:7, revenue:245000, rating:4.6, conversion:26 },
+  { name:"Chris Bailey", units:5, revenue:189000, rating:4.5, conversion:22 },
+];
+const SALES_QUOTA = 12;
+
+const BODY_COLOR_RULES = [
+  [/red|crimson|scarlet|jupiter/, "#a8433f"],
+  [/blue|riverside/, "#3a5f8a"],
+  [/black|midnight|diamond|agate|shadow|jet/, "#24282e"],
+  [/white|pearl|glacier|platinum|ultra|pure|summit|oxford/, "#e4e7ec"],
+  [/silver|celestial|shimmer|frozen|iridium/, "#b6bcc5"],
+  [/gray|grey|gravity|boulder|brooklyn/, "#6c7480"],
+  [/green|wilderness/, "#3f7a52"],
+  [/gold|sand|beige|giallo|yellow/, "#c2a24d"],
+];
+
+function bodyColorFor(car){
+  const c = (car.color || "").toLowerCase();
+  for(const [re, hex] of BODY_COLOR_RULES){
+    if(re.test(c)) return hex;
+  }
+  return "#2c3e63";
+}
+
+function carSvg(car, size){
+  const dims = size === "lg" ? { w:260, h:130 } : { w:172, h:86 };
+  const body = bodyColorFor(car);
+  const isPale = body === "#e4e7ec" || body === "#b6bcc5";
+  const stroke = isPale ? "rgba(15,23,32,0.28)" : "rgba(0,0,0,0.15)";
+  const glass = "rgba(18,28,46,0.55)";
+  let shape;
+  if(car.bodyType === "truck"){
+    shape = `
+      <path d="M6 80 Q6 56 24 53 L40 31 Q46 25 62 25 L98 25 L98 53 L150 53 Q170 53 178 63 L194 63 Q198 63 198 71 L198 80 Z" fill="${body}" stroke="${stroke}" stroke-width="2"/>
+      <path d="M46 51 L57 31 Q61 28 69 28 L96 28 L96 51 Z" fill="${glass}"/>
+      <rect x="102" y="47" width="44" height="7" rx="1.5" fill="rgba(0,0,0,0.15)"/>`;
+  } else if(car.bodyType === "suv"){
+    shape = `
+      <path d="M8 80 Q8 54 28 50 L44 29 Q50 21 68 21 L128 21 Q144 21 152 31 L172 50 Q196 52 196 71 L196 80 Z" fill="${body}" stroke="${stroke}" stroke-width="2"/>
+      <path d="M52 48 L64 29 Q68 24 78 24 L120 24 Q128 24 134 30 L146 48 Z" fill="${glass}"/>
+      <line x1="100" y1="25" x2="100" y2="48" stroke="rgba(0,0,0,0.18)" stroke-width="2"/>`;
+  } else {
+    shape = `
+      <path d="M10 81 Q10 57 34 52 L54 32 Q64 24 88 24 L128 24 Q148 24 158 37 L178 52 Q194 56 194 75 L194 81 Z" fill="${body}" stroke="${stroke}" stroke-width="2"/>
+      <path d="M58 50 L70 32 Q76 27 90 27 L116 27 Q126 27 132 34 L146 50 Z" fill="${glass}"/>
+      <line x1="101" y1="29" x2="101" y2="50" stroke="rgba(0,0,0,0.18)" stroke-width="2"/>`;
+  }
+  return `<svg viewBox="0 0 200 100" width="${dims.w}" height="${dims.h}" xmlns="http://www.w3.org/2000/svg">
+    <ellipse cx="45" cy="84" rx="15" ry="15" fill="#191c21"/>
+    <ellipse cx="155" cy="84" rx="15" ry="15" fill="#191c21"/>
+    <ellipse cx="45" cy="84" rx="6" ry="6" fill="#565c66"/>
+    <ellipse cx="155" cy="84" rx="6" ry="6" fill="#565c66"/>
+    ${shape}
+  </svg>`;
+}
+
+function mediaFor(car, size){
+  if(car.image){
+    const dims = size === "lg" ? [700,400] : size === "xs" ? [140,100] : [400,260];
+    const src = `${car.image}?w=${dims[0]}&h=${dims[1]}&fit=crop&q=70&auto=format`;
+    return `<img src="${src}" alt="${car.year} ${car.make} ${car.model}" loading="lazy" referrerpolicy="no-referrer" style="width:100%;height:100%;object-fit:cover;" onerror="handleImgError(this, ${car.id}, '${size}')" />`;
+  }
+  return carSvg(car, size);
+}
+
+function handleImgError(imgEl, id, size){
+  const car = cars.find(c => c.id === id);
+  if(car){ imgEl.outerHTML = carSvg(car, size); }
+}
+
+let cars = [];
+let idCounter = 0;
+
+function loadSeed(){
+  cars = seedCars.map(c => ({...c, id: idCounter++}));
+}
+
+function fmtMoney(n){
+  return "$" + Math.round(n).toLocaleString("en-US");
+}
+
+function statusClass(status){
+  return status.toLowerCase();
+}
+
+function acquisitionBlock(car){
+  if(!car.exporter && !car.purchasePrice) return "";
+  const margin = car.purchasePrice != null ? car.price - car.purchasePrice : null;
+  const marginPct = margin != null && car.purchasePrice ? Math.round((margin / car.purchasePrice) * 1000) / 10 : null;
+  const marginColor = margin != null ? (margin >= 0 ? "var(--green)" : "var(--red)") : "var(--navy)";
+  return `
+    <div class="detail-grid" style="margin-top:-6px;">
+      <div class="detail-item"><div class="k">Exporter</div><div class="v">${car.exporter || "—"}</div></div>
+      <div class="detail-item"><div class="k">Purchase Price</div><div class="v">${car.purchasePrice != null ? fmtMoney(car.purchasePrice) : "—"}</div></div>
+      <div class="detail-item" style="grid-column:1 / -1;">
+        <div class="k">${car.status === "Sold" ? "Realized Margin" : "Projected Margin"}</div>
+        <div class="v" style="color:${marginColor};">${margin != null ? `${fmtMoney(margin)}${marginPct != null ? ` (${marginPct >= 0 ? "+" : ""}${marginPct}%)` : ""}` : "—"}</div>
+      </div>
+    </div>
+  `;
+}
+
+function computeStats(){
+  const total = cars.length;
+  const available = cars.filter(c => c.status === "Available").length;
+  const value = cars.reduce((sum,c) => sum + (c.status !== "Sold" ? c.price : 0), 0);
+  const avgDays = total ? Math.round(cars.reduce((s,c)=>s+c.daysOnLot,0)/total) : 0;
+  document.getElementById("statTotal").textContent = total;
+  document.getElementById("statAvailable").textContent = available;
+  document.getElementById("statValue").textContent = fmtMoney(value);
+  document.getElementById("statDays").textContent = avgDays + " days";
+  updateNavCounts();
+}
+
+function updateNavCounts(){
+  document.getElementById("navCountAll").textContent = cars.length;
+  document.getElementById("navCountAvailable").textContent = cars.filter(c=>c.status==="Available").length;
+  document.getElementById("navCountReserved").textContent = cars.filter(c=>c.status==="Reserved").length;
+  document.getElementById("navCountSold").textContent = cars.filter(c=>c.status==="Sold").length;
+  document.getElementById("navCountLeads").textContent = leadsData.filter(l=>l.stage!=="Won" && l.stage!=="Lost").length;
+  document.getElementById("navCountService").textContent = serviceTickets.filter(t=>t.status!=="Completed").length;
+}
+
+function getFiltered(){
+  const q = document.getElementById("searchInput").value.trim().toLowerCase();
+  const statusVal = document.getElementById("statusFilter").value;
+  const sortVal = document.getElementById("sortSelect").value;
+
+  let list = cars.filter(c => {
+    const matchesQ = !q || (
+      c.make.toLowerCase().includes(q) ||
+      c.model.toLowerCase().includes(q) ||
+      c.vin.toLowerCase().includes(q) ||
+      (c.trim||"").toLowerCase().includes(q)
+    );
+    const matchesStatus = statusVal === "all" || c.status === statusVal;
+    return matchesQ && matchesStatus;
+  });
+
+  switch(sortVal){
+    case "price-asc": list.sort((a,b)=>a.price-b.price); break;
+    case "price-desc": list.sort((a,b)=>b.price-a.price); break;
+    case "year-desc": list.sort((a,b)=>b.year-a.year); break;
+    case "mileage-asc": list.sort((a,b)=>a.mileage-b.mileage); break;
+    default: list.sort((a,b)=>a.daysOnLot-b.daysOnLot);
+  }
+  return list;
+}
+
+function render(){
+  computeStats();
+  const grid = document.getElementById("grid");
+  const empty = document.getElementById("emptyState");
+  const list = getFiltered();
+  document.getElementById("resultCount").textContent = `${list.length} vehicle${list.length===1?"":"s"}`;
+
+  grid.innerHTML = "";
+  if(list.length === 0){
+    empty.style.display = "block";
+    return;
+  }
+  empty.style.display = "none";
+
+  for(const car of list){
+    const card = document.createElement("div");
+    card.className = "card";
+    card.innerHTML = `
+      <div class="card-media">
+        ${mediaFor(car, "sm")}
+        <span class="badge ${statusClass(car.status)}">${car.status}</span>
+      </div>
+      <div class="card-body">
+        <div class="card-title">${car.year} ${car.make} ${car.model}</div>
+        <div class="card-sub">${car.trim || ""}</div>
+        <div class="card-meta">
+          <span>${car.mileage.toLocaleString()} mi</span>
+          <span>${car.color}</span>
+          <span>${car.fuel}</span>
+        </div>
+        <div class="card-price">
+          <div class="price">${fmtMoney(car.price)}</div>
+          <div class="stock">${car.daysOnLot}d on lot</div>
+        </div>
+      </div>
+    `;
+    card.addEventListener("click", () => openDetail(car.id));
+    grid.appendChild(card);
+  }
+}
+
+function openDetail(id){
+  const car = cars.find(c => c.id === id);
+  if(!car) return;
+  const modal = document.getElementById("detailModal");
+  modal.innerHTML = `
+    <button class="modal-close" id="detailClose">✕</button>
+    <div class="card-media" style="border-radius:10px;height:200px;margin-bottom:18px;">
+      ${mediaFor(car, "lg")}
+      <span class="badge ${statusClass(car.status)}">${car.status}</span>
+    </div>
+    <h2>${car.year} ${car.make} ${car.model}</h2>
+    <div class="modal-sub">${car.trim || ""} · VIN ${car.vin}</div>
+    <div class="detail-grid">
+      <div class="detail-item"><div class="k">${car.status === "Sold" ? "Sold Price" : "List Price"}</div><div class="v">${fmtMoney(car.price)}</div></div>
+      <div class="detail-item"><div class="k">Mileage</div><div class="v">${car.mileage.toLocaleString()} mi</div></div>
+      <div class="detail-item"><div class="k">Color</div><div class="v">${car.color}</div></div>
+      <div class="detail-item"><div class="k">Fuel Type</div><div class="v">${car.fuel}</div></div>
+      <div class="detail-item"><div class="k">Transmission</div><div class="v">${car.transmission}</div></div>
+      <div class="detail-item"><div class="k">Days on Lot</div><div class="v">${car.daysOnLot}</div></div>
+    </div>
+    ${acquisitionBlock(car)}
+    <div class="form-actions">
+      <button type="button" class="btn-secondary" id="markSold">Mark as Sold</button>
+      <button type="button" class="btn-secondary" id="deleteCar">Remove</button>
+    </div>
+  `;
+  document.getElementById("detailOverlay").classList.add("open");
+  document.getElementById("detailClose").addEventListener("click", closeDetail);
+  document.getElementById("markSold").addEventListener("click", () => {
+    car.status = "Sold";
+    closeDetail();
+    refreshCurrentView();
+  });
+  document.getElementById("deleteCar").addEventListener("click", () => {
+    cars = cars.filter(c => c.id !== id);
+    closeDetail();
+    refreshCurrentView();
+  });
+}
+
+function closeDetail(){
+  document.getElementById("detailOverlay").classList.remove("open");
+}
+
+document.getElementById("detailOverlay").addEventListener("click", (e) => {
+  if(e.target.id === "detailOverlay") closeDetail();
+});
+
+// ---------- Reservations ----------
+function daysBetween(start, end){
+  return Math.max(1, Math.round((new Date(end) - new Date(start)) / 86400000));
+}
+function reservationTotal(r){
+  return r.dailyRate * daysBetween(r.start, r.end);
+}
+function fmtDate(d){
+  return new Date(d + "T00:00:00").toLocaleDateString("en-US", { month:"short", day:"numeric" });
+}
+function today0(){
+  const t = new Date(); t.setHours(0,0,0,0); return t;
+}
+
+function getFilteredReservations(){
+  const q = (document.getElementById("resSearch")?.value || "").trim().toLowerCase();
+  const statusVal = document.getElementById("resStatusFilter")?.value || "all";
+  return reservationsData.filter(r => {
+    const matchesQ = !q || r.customer.toLowerCase().includes(q) || r.vehicle.toLowerCase().includes(q);
+    const matchesStatus = statusVal === "all" || r.status === statusVal;
+    return matchesQ && matchesStatus;
+  }).sort((a,b) => new Date(a.start) - new Date(b.start));
+}
+
+function renderReservations(){
+  const list = getFilteredReservations();
+  const body = document.getElementById("reservationsBody");
+  document.getElementById("resResultCount").textContent = `${list.length} reservation${list.length===1?"":"s"}`;
+  body.innerHTML = "";
+  for(const r of list){
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td><strong>${r.customer}</strong><div style="font-size:11.5px;color:var(--muted);">${r.phone}</div></td>
+      <td>${r.vehicle}</td>
+      <td>${fmtDate(r.start)} – ${fmtDate(r.end)}</td>
+      <td>${r.location}</td>
+      <td><span class="badge ${statusClass(r.status)}" style="position:static;display:inline-block;">${r.status}</span></td>
+      <td style="text-align:right;font-weight:700;color:var(--navy);">${fmtMoney(reservationTotal(r))}</td>
+    `;
+    tr.addEventListener("click", () => openReservationDetail(r.id));
+    body.appendChild(tr);
+  }
+  computeReservationStats();
+}
+
+function computeReservationStats(){
+  const t = today0();
+  let active=0, upcoming=0, completed=0, revenue=0;
+  reservationsData.forEach(r => {
+    const start = new Date(r.start + "T00:00:00");
+    const end = new Date(r.end + "T00:00:00");
+    const total = reservationTotal(r);
+    if(r.status === "Cancelled") return;
+    if(r.status === "Completed"){ completed++; revenue += total; return; }
+    if(start <= t && t <= end) active++;
+    else if(start > t) upcoming++;
+    revenue += total;
+  });
+  document.getElementById("resActive").textContent = active;
+  document.getElementById("resUpcoming").textContent = upcoming;
+  document.getElementById("resCompleted").textContent = completed;
+  document.getElementById("resRevenue").textContent = fmtMoney(revenue);
+}
+
+function openReservationDetail(id){
+  const r = reservationsData.find(x => x.id === id);
+  if(!r) return;
+  const modal = document.getElementById("detailModal");
+  const canComplete = r.status === "Confirmed";
+  const canCancel = r.status === "Confirmed" || r.status === "Pending";
+  modal.innerHTML = `
+    <button class="modal-close" id="detailClose">✕</button>
+    <h2>${r.customer}</h2>
+    <div class="modal-sub">${r.phone} · ${r.vehicle}</div>
+    <div class="detail-grid">
+      <div class="detail-item"><div class="k">Status</div><div class="v">${r.status}</div></div>
+      <div class="detail-item"><div class="k">Total</div><div class="v">${fmtMoney(reservationTotal(r))}</div></div>
+      <div class="detail-item"><div class="k">Start Date</div><div class="v">${fmtDate(r.start)}</div></div>
+      <div class="detail-item"><div class="k">End Date</div><div class="v">${fmtDate(r.end)}</div></div>
+      <div class="detail-item"><div class="k">Daily Rate</div><div class="v">${fmtMoney(r.dailyRate)}</div></div>
+      <div class="detail-item"><div class="k">Pickup Location</div><div class="v">${r.location}</div></div>
+      ${r.status === "Cancelled" && r.cancellationReason ? `<div class="detail-item" style="grid-column:1 / -1;"><div class="k">Cancellation Reason</div><div class="v">${r.cancellationReason}</div></div>` : ""}
+    </div>
+    <div class="form-actions">
+      ${canComplete ? '<button type="button" class="btn-secondary" id="completeRes">Mark Completed</button>' : ""}
+      ${canCancel ? '<button type="button" class="btn-secondary" id="cancelRes" style="background:#fbeceb;color:var(--red);border-color:#f0c9c6;">Cancel Reservation</button>' : ""}
+    </div>
+  `;
+  document.getElementById("detailOverlay").classList.add("open");
+  document.getElementById("detailClose").addEventListener("click", closeDetail);
+  const completeBtn = document.getElementById("completeRes");
+  if(completeBtn) completeBtn.addEventListener("click", () => {
+    r.status = "Completed";
+    closeDetail();
+    renderReservations();
+    showToast("Reservation marked completed");
+  });
+  const cancelBtn = document.getElementById("cancelRes");
+  if(cancelBtn) cancelBtn.addEventListener("click", () => openCancelReasonForm(id));
+}
+
+function openCancelReasonForm(id){
+  const r = reservationsData.find(x => x.id === id);
+  if(!r) return;
+  const modal = document.getElementById("detailModal");
+  modal.innerHTML = `
+    <button class="modal-close" id="detailClose">✕</button>
+    <h2>Cancel Reservation</h2>
+    <div class="modal-sub">${r.customer} · ${r.vehicle}</div>
+    <label style="display:block;font-size:10px;font-weight:700;letter-spacing:0.6px;text-transform:uppercase;color:var(--muted);margin-bottom:8px;">Reason for Cancellation</label>
+    <textarea id="cancelReasonInput" rows="3" placeholder="e.g. Customer changed travel plans" style="width:100%;padding:10px 12px;border-radius:8px;border:1px solid var(--border);font-size:14px;font-family:inherit;resize:vertical;outline:none;"></textarea>
+    <div id="cancelReasonError" style="display:none;color:var(--red);font-size:12px;margin-top:6px;">Please enter a reason before confirming.</div>
+    <div class="form-actions">
+      <button type="button" class="btn-secondary" id="backToResDetail">Back</button>
+      <button type="button" class="btn-secondary" id="confirmCancelRes" style="background:var(--red);color:#fff;border-color:var(--red);">Confirm Cancellation</button>
+    </div>
+  `;
+  document.getElementById("detailClose").addEventListener("click", closeDetail);
+  document.getElementById("backToResDetail").addEventListener("click", () => openReservationDetail(id));
+  document.getElementById("confirmCancelRes").addEventListener("click", () => {
+    const reason = document.getElementById("cancelReasonInput").value.trim();
+    if(!reason){
+      document.getElementById("cancelReasonError").style.display = "block";
+      return;
+    }
+    r.status = "Cancelled";
+    r.cancellationReason = reason;
+    closeDetail();
+    renderReservations();
+    showToast("Reservation cancelled");
+  });
+}
+
+function getUpcomingReservations(n){
+  const t = today0();
+  return reservationsData
+    .filter(r => (r.status === "Confirmed" || r.status === "Pending") && new Date(r.end + "T00:00:00") >= t)
+    .sort((a,b) => new Date(a.start) - new Date(b.start))
+    .slice(0, n);
+}
+
+// ---------- Dashboard ----------
+function renderDashboard(){
+  const total = cars.length;
+  const available = cars.filter(c => c.status === "Available").length;
+  const reserved = cars.filter(c => c.status === "Reserved").length;
+  const sold = cars.filter(c => c.status === "Sold").length;
+  const value = cars.reduce((sum,c) => sum + (c.status !== "Sold" ? c.price : 0), 0);
+  const activeUnits = cars.filter(c => c.status !== "Sold");
+  const avgDays = activeUnits.length ? Math.round(activeUnits.reduce((s,c)=>s+c.daysOnLot,0)/activeUnits.length) : 0;
+
+  document.getElementById("dashTotal").textContent = total;
+  document.getElementById("dashAvailable").textContent = available;
+  document.getElementById("dashReserved").textContent = reserved;
+  document.getElementById("dashSold").textContent = sold;
+  document.getElementById("dashValue").textContent = fmtMoney(value);
+  document.getElementById("dashDays").textContent = avgDays + " days";
+
+  const t = today0();
+  const activeRes = reservationsData.filter(r => {
+    if(r.status !== "Confirmed") return false;
+    const s = new Date(r.start+"T00:00:00"), e = new Date(r.end+"T00:00:00");
+    return s <= t && t <= e;
+  }).length;
+  document.getElementById("dashActiveRes").textContent = activeRes;
+  document.getElementById("dashResSub").textContent = `${reservationsData.filter(r=>r.status==="Pending").length} pending confirmation`;
+
+  const pct = (n) => total ? Math.round((n/total)*1000)/10 : 0;
+  const track = document.getElementById("statusBarTrack");
+  track.innerHTML = `
+    <div class="seg" style="width:${pct(available)}%; background:var(--green);"></div>
+    <div class="seg" style="width:${pct(reserved)}%; background:var(--amber);"></div>
+    <div class="seg" style="width:${pct(sold)}%; background:var(--red);"></div>
+  `;
+  document.getElementById("statusLegend").innerHTML = `
+    <div class="item"><span class="dot" style="background:var(--green);"></span>Available <b>${available}</b> (${pct(available)}%)</div>
+    <div class="item"><span class="dot" style="background:var(--amber);"></span>Reserved <b>${reserved}</b> (${pct(reserved)}%)</div>
+    <div class="item"><span class="dot" style="background:var(--red);"></span>Sold <b>${sold}</b> (${pct(sold)}%)</div>
+  `;
+
+  const recent = [...cars].sort((a,b) => b.id - a.id).slice(0, 4);
+  document.getElementById("dashRecent").innerHTML = recent.map(c => `
+    <div class="mini-row">
+      <div class="mini-thumb">${mediaFor(c, "xs")}</div>
+      <div class="mini-info">
+        <div class="mini-title">${c.year} ${c.make} ${c.model}</div>
+        <div class="mini-sub">${c.status} · ${c.mileage.toLocaleString()} mi</div>
+      </div>
+      <div class="mini-right">${fmtMoney(c.price)}</div>
+    </div>
+  `).join("") || `<div class="dash-sub">No vehicles yet.</div>`;
+
+  const upcoming = getUpcomingReservations(4);
+  document.getElementById("dashUpcomingRes").innerHTML = upcoming.map(r => `
+    <div class="mini-row">
+      <div class="mini-info">
+        <div class="mini-title">${r.customer}</div>
+        <div class="mini-sub">${r.vehicle} · ${fmtDate(r.start)} – ${fmtDate(r.end)}</div>
+      </div>
+      <span class="badge ${statusClass(r.status)}" style="position:static;display:inline-block;">${r.status}</span>
+    </div>
+  `).join("") || `<div class="dash-sub">No upcoming reservations.</div>`;
+}
+
+// ---------- Reporting ----------
+function renderReporting(){
+  const maxUnits = Math.max(...monthlySales.map(m => m.units));
+  document.getElementById("monthlyChart").innerHTML = monthlySales.map(m => `
+    <div class="bar-col">
+      <div class="bar-value">${m.units}</div>
+      <div class="bar" style="height:${Math.round((m.units/maxUnits)*100)}%;"></div>
+      <div class="bar-label">${m.month}</div>
+    </div>
+  `).join("");
+
+  document.getElementById("typeBreakdown").innerHTML = salesByType.map(t => `
+    <div class="type-row">
+      <div class="type-head"><span>${t.type}</span><span><b>${t.pct}%</b></span></div>
+      <div class="type-track"><div class="type-fill" style="width:${t.pct}%;"></div></div>
+    </div>
+  `).join("");
+
+  document.getElementById("topMakesBody").innerHTML = topMakes.map(m => `
+    <tr>
+      <td><strong>${m.make}</strong></td>
+      <td>${m.units}</td>
+      <td>${m.avgDays}d</td>
+      <td>${fmtMoney(m.revenue)}</td>
+    </tr>
+  `).join("");
+}
+
+// ---------- Leads / Sales Pipeline ----------
+const LEAD_STAGES = ["New", "Contacted", "Qualified", "Negotiating"];
+
+function renderLeads(){
+  const open = leadsData.filter(l => l.stage !== "Won" && l.stage !== "Lost").length;
+  const won = leadsData.filter(l => l.stage === "Won").length;
+  const closed = leadsData.filter(l => l.stage === "Won" || l.stage === "Lost").length;
+  const t = today0();
+  const newThisWeek = leadsData.filter(l => (t - new Date(l.created+"T00:00:00")) / 86400000 <= 7).length;
+  document.getElementById("leadsOpen").textContent = open;
+  document.getElementById("leadsNew").textContent = newThisWeek;
+  document.getElementById("leadsWon").textContent = won;
+  document.getElementById("leadsConversion").textContent = closed ? Math.round((won/closed)*100) + "%" : "—";
+
+  const kanban = document.getElementById("leadsKanban");
+  const cols = [...LEAD_STAGES, "Closed"];
+  kanban.innerHTML = cols.map(stage => {
+    const items = stage === "Closed"
+      ? leadsData.filter(l => l.stage === "Won" || l.stage === "Lost")
+      : leadsData.filter(l => l.stage === stage);
+    const cards = items.map(l => `
+      <div class="kanban-card ${l.stage==='Lost' ? 'lost' : ''}" data-lead="${l.id}">
+        <div class="lead-name">${l.name}</div>
+        <div class="lead-interest">${l.interest}</div>
+        <div class="lead-meta">
+          <span class="source-tag">${l.source}</span>
+          <span>${l.rep.split(" ")[0]}</span>
+        </div>
+      </div>
+    `).join("");
+    return `
+      <div class="kanban-col">
+        <div class="kanban-col-head"><span>${stage}</span><span class="count">${items.length}</span></div>
+        ${cards || '<div class="dash-sub" style="padding:6px 2px;">No leads</div>'}
+      </div>
+    `;
+  }).join("");
+
+  kanban.querySelectorAll("[data-lead]").forEach(el => {
+    el.addEventListener("click", () => openLeadDetail(parseInt(el.dataset.lead, 10)));
+  });
+}
+
+function openLeadDetail(id){
+  const lead = leadsData.find(l => l.id === id);
+  if(!lead) return;
+  const modal = document.getElementById("detailModal");
+  const allStages = [...LEAD_STAGES, "Won", "Lost"];
+  modal.innerHTML = `
+    <button class="modal-close" id="detailClose">✕</button>
+    <h2>${lead.name}</h2>
+    <div class="modal-sub">${lead.phone} · Interested in ${lead.interest}</div>
+    <div class="detail-grid">
+      <div class="detail-item"><div class="k">Source</div><div class="v">${lead.source}</div></div>
+      <div class="detail-item"><div class="k">Assigned Rep</div><div class="v">${lead.rep}</div></div>
+      <div class="detail-item"><div class="k">Created</div><div class="v">${fmtDate(lead.created)}</div></div>
+      <div class="detail-item"><div class="k">Stage</div><div class="v">${lead.stage}</div></div>
+    </div>
+    <label style="display:block;font-size:10px;font-weight:700;letter-spacing:0.6px;text-transform:uppercase;color:var(--muted);margin-bottom:8px;">Move to Stage</label>
+    <div class="stage-pills" id="stagePills">
+      ${allStages.map(s => `<span class="stage-pill ${s===lead.stage?'active':''} ${s==='Won'?'won':''} ${s==='Lost'?'lost':''}" data-stage="${s}">${s}</span>`).join("")}
+    </div>
+  `;
+  document.getElementById("detailOverlay").classList.add("open");
+  document.getElementById("detailClose").addEventListener("click", closeDetail);
+  modal.querySelectorAll(".stage-pill").forEach(pill => {
+    pill.addEventListener("click", () => {
+      lead.stage = pill.dataset.stage;
+      closeDetail();
+      renderLeads();
+      updateNavCounts();
+      showToast(`${lead.name} moved to ${lead.stage}`);
+    });
+  });
+}
+
+// ---------- Service Department ----------
+function renderService(){
+  const inProgress = serviceTickets.filter(t => t.status === "In Progress").length;
+  const scheduled = serviceTickets.filter(t => t.status === "Scheduled").length;
+  const completed = serviceTickets.filter(t => t.status === "Completed").length;
+  const awaiting = serviceTickets.filter(t => t.status === "Awaiting Parts").length;
+  document.getElementById("svcInProgress").textContent = inProgress;
+  document.getElementById("svcScheduled").textContent = scheduled;
+  document.getElementById("svcCompleted").textContent = completed;
+  document.getElementById("svcAwaiting").textContent = awaiting;
+
+  const filterVal = document.getElementById("svcStatusFilter").value;
+  const list = serviceTickets.filter(t => filterVal === "all" || t.status === filterVal)
+    .sort((a,b) => new Date(b.dateIn) - new Date(a.dateIn));
+  document.getElementById("svcResultCount").textContent = `${list.length} ticket${list.length===1?"":"s"}`;
+
+  const svcBadgeClass = { "Scheduled":"pending", "In Progress":"confirmed", "Awaiting Parts":"reserved", "Completed":"completed" };
+  document.getElementById("serviceBody").innerHTML = list.map(t => `
+    <tr data-ticket="${t.id}">
+      <td><strong>${t.vehicle}</strong></td>
+      <td>${t.type}</td>
+      <td>${t.tech}</td>
+      <td>${fmtDate(t.dateIn)}</td>
+      <td><span class="badge ${svcBadgeClass[t.status]}" style="position:static;display:inline-block;">${t.status}</span></td>
+      <td style="text-align:right;font-weight:700;color:var(--navy);">${fmtMoney(t.cost)}</td>
+    </tr>
+  `).join("");
+
+  document.querySelectorAll("#serviceBody tr").forEach(row => {
+    row.addEventListener("click", () => openServiceDetail(parseInt(row.dataset.ticket, 10)));
+  });
+}
+
+function openServiceDetail(id){
+  const ticket = serviceTickets.find(t => t.id === id);
+  if(!ticket) return;
+  const modal = document.getElementById("detailModal");
+  const canAdvance = ticket.status !== "Completed";
+  const nextStatus = { "Scheduled":"In Progress", "In Progress":"Completed", "Awaiting Parts":"In Progress" }[ticket.status];
+  modal.innerHTML = `
+    <button class="modal-close" id="detailClose">✕</button>
+    <h2>${ticket.vehicle}</h2>
+    <div class="modal-sub">${ticket.type} · Tech: ${ticket.tech}</div>
+    <div class="detail-grid">
+      <div class="detail-item"><div class="k">Status</div><div class="v">${ticket.status}</div></div>
+      <div class="detail-item"><div class="k">Cost</div><div class="v">${fmtMoney(ticket.cost)}</div></div>
+      <div class="detail-item"><div class="k">Date In</div><div class="v">${fmtDate(ticket.dateIn)}</div></div>
+      <div class="detail-item"><div class="k">Technician</div><div class="v">${ticket.tech}</div></div>
+    </div>
+    <div class="form-actions">
+      ${canAdvance ? `<button type="button" class="btn-secondary" id="advanceTicket">Mark as ${nextStatus}</button>` : ""}
+    </div>
+  `;
+  document.getElementById("detailOverlay").classList.add("open");
+  document.getElementById("detailClose").addEventListener("click", closeDetail);
+  const advanceBtn = document.getElementById("advanceTicket");
+  if(advanceBtn) advanceBtn.addEventListener("click", () => {
+    ticket.status = nextStatus;
+    closeDetail();
+    renderService();
+    updateNavCounts();
+    showToast(`Ticket updated to ${ticket.status}`);
+  });
+}
+
+// ---------- Sales Team ----------
+function renderSalesTeam(){
+  const totalUnits = salesReps.reduce((s,r) => s + r.units, 0);
+  const totalRevenue = salesReps.reduce((s,r) => s + r.revenue, 0);
+  const avgRating = (salesReps.reduce((s,r) => s + r.rating, 0) / salesReps.length).toFixed(1);
+  document.getElementById("teamUnits").textContent = totalUnits;
+  document.getElementById("teamRevenue").textContent = fmtMoney(totalRevenue);
+  document.getElementById("teamRating").textContent = avgRating + " / 5";
+
+  const ranked = [...salesReps].sort((a,b) => b.units - a.units);
+  const rankClass = ["gold","silver","bronze"];
+  document.getElementById("leaderboardList").innerHTML = ranked.map((r, i) => {
+    const initials = r.name.split(" ").map(p => p[0]).join("");
+    const pct = Math.min(100, Math.round((r.units / SALES_QUOTA) * 100));
+    return `
+      <div class="leader-row">
+        <div class="leader-rank ${rankClass[i] || ""}">${i+1}</div>
+        <div class="leader-avatar">${initials}</div>
+        <div class="leader-info">
+          <div class="leader-name">${r.name}</div>
+          <div class="leader-sub">${r.conversion}% conversion · ${r.rating}★ rating</div>
+        </div>
+        <div class="leader-stats">
+          <div class="leader-units">${r.units} units</div>
+          <div class="leader-track"><div class="leader-fill" style="width:${pct}%;"></div></div>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+// ---------- Documents ----------
+function docStatusFor(seed){
+  const n = seed % 10;
+  if(n < 7) return "ok";
+  if(n < 9) return "pending";
+  return "missing";
+}
+function docBadge(status){
+  const labels = { ok:"On File", pending:"Pending", missing:"Missing" };
+  return `<span class="doc-status doc-${status}"><span class="dot"></span>${labels[status]}</span>`;
+}
+function renderDocuments(){
+  const docTypes = ["Title","Registration","Insurance","Bill of Sale","Inspection"];
+  let complete = 0, pending = 0, missing = 0;
+  const rows = cars.map(car => {
+    const statuses = docTypes.map((_, i) => docStatusFor(car.id * 3 + i * 7 + 2));
+    statuses.forEach(s => { if(s==="ok") complete++; else if(s==="pending") pending++; else missing++; });
+    return `
+      <tr>
+        <td><strong>${car.year} ${car.make} ${car.model}</strong></td>
+        ${statuses.map(s => `<td>${docBadge(s)}</td>`).join("")}
+      </tr>
+    `;
+  }).join("");
+  document.getElementById("documentsBody").innerHTML = rows;
+  const totalDocs = cars.length * docTypes.length;
+  document.getElementById("docComplete").textContent = complete;
+  document.getElementById("docPending").textContent = pending;
+  document.getElementById("docMissing").textContent = missing;
+  document.getElementById("docRate").textContent = totalDocs ? Math.round((complete/totalDocs)*100) + "%" : "—";
+}
+
+// ---------- View / navigation ----------
+function showView(viewId){
+  document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+  document.getElementById(viewId).classList.add("active");
+  document.getElementById("floatActions").style.display = viewId === "newVehicleView" ? "flex" : "none";
+}
+
+function setActiveNav(ids){
+  document.querySelectorAll(".nav-item[data-nav], .sub-nav .nav-item").forEach(el => el.classList.remove("active"));
+  ids.forEach(id => {
+    const el = document.getElementById(id);
+    if(el) el.classList.add("active");
+  });
+}
+
+function setBreadcrumb(section, current){
+  const crumbSection = document.getElementById("crumbSection");
+  const crumbSep = document.getElementById("crumbSep");
+  const crumbCurrent = document.getElementById("crumbCurrent");
+  crumbSection.textContent = section;
+  if(current){
+    crumbSection.classList.add("crumb-link");
+    crumbSection.classList.remove("crumb-current");
+    crumbSep.classList.remove("crumb-hidden");
+    crumbCurrent.classList.remove("crumb-hidden");
+    crumbCurrent.textContent = current;
+  } else {
+    crumbSection.classList.remove("crumb-link");
+    crumbSection.classList.add("crumb-current");
+    crumbSep.classList.add("crumb-hidden");
+    crumbCurrent.classList.add("crumb-hidden");
+  }
+}
+
+let currentView = "dashboard";
+
+function refreshCurrentView(){
+  if(currentView === "dashboard") renderDashboard();
+  else if(currentView === "inventory") render();
+  else if(currentView === "reservations") renderReservations();
+  else if(currentView === "leads") renderLeads();
+  else if(currentView === "service") renderService();
+  else if(currentView === "salesTeam") renderSalesTeam();
+  else if(currentView === "documents") renderDocuments();
+  updateNavCounts();
+}
+
+function showDashboard(){
+  currentView = "dashboard";
+  showView("dashboardView");
+  setActiveNav(["navDashboard"]);
+  setBreadcrumb("DASHBOARD", null);
+  renderDashboard();
+}
+
+const INV_TITLES = {
+  all: ["Inventory", "ALL VEHICLES", "navInvAll"],
+  Available: ["Available Vehicles", "AVAILABLE VEHICLES", "navInvAvailable"],
+  Reserved: ["Reserved Vehicles", "RESERVED VEHICLES", "navInvReserved"],
+  Sold: ["Sold Vehicles", "SOLD VEHICLES", "navInvSold"],
+};
+
+function showInventory(status){
+  currentView = "inventory";
+  const key = status || "all";
+  const [title, crumb, navId] = INV_TITLES[key];
+  showView("inventoryView");
+  document.getElementById("statusFilter").value = key;
+  document.getElementById("invPageTitle").textContent = title;
+  setBreadcrumb("INVENTORY", crumb);
+  setActiveNav(["navInventory", navId]);
+  render();
+}
+
+function showNewVehicle(){
+  showView("newVehicleView");
+  setActiveNav(["navInventory"]);
+  setBreadcrumb("INVENTORY", "NEW INVENTORY ENTRY");
+  document.getElementById("inDateDisplay").textContent = new Date().toLocaleDateString("en-US", { year:"numeric", month:"short", day:"2-digit" });
+}
+
+function showReporting(){
+  showView("reportingView");
+  setActiveNav(["navInventory", "navInvReporting"]);
+  setBreadcrumb("INVENTORY", "REPORTING");
+  renderReporting();
+}
+
+function showReservations(){
+  currentView = "reservations";
+  showView("reservationsView");
+  setActiveNav(["navReservations"]);
+  setBreadcrumb("RESERVATIONS", "ALL RESERVATIONS");
+  renderReservations();
+}
+
+function showLeads(){
+  currentView = "leads";
+  showView("leadsView");
+  setActiveNav(["navLeads"]);
+  setBreadcrumb("LEADS", "SALES PIPELINE");
+  renderLeads();
+}
+
+function showService(){
+  currentView = "service";
+  showView("serviceView");
+  setActiveNav(["navService"]);
+  setBreadcrumb("SERVICE", "SERVICE TICKETS");
+  renderService();
+}
+
+function showSalesTeam(){
+  currentView = "salesTeam";
+  showView("salesTeamView");
+  setActiveNav(["navManage", "navSalesTeam"]);
+  setBreadcrumb("MANAGE", "SALES TEAM");
+  renderSalesTeam();
+}
+
+function showDocuments(){
+  currentView = "documents";
+  showView("documentsView");
+  setActiveNav(["navManage", "navDocuments"]);
+  setBreadcrumb("MANAGE", "DOCUMENT STATUS");
+  renderDocuments();
+}
+
+document.getElementById("navDashboard").addEventListener("click", showDashboard);
+document.getElementById("navInvAll").addEventListener("click", () => showInventory("all"));
+document.getElementById("navInvAvailable").addEventListener("click", () => showInventory("Available"));
+document.getElementById("navInvReserved").addEventListener("click", () => showInventory("Reserved"));
+document.getElementById("navInvSold").addEventListener("click", () => showInventory("Sold"));
+document.getElementById("navInvReporting").addEventListener("click", showReporting);
+document.getElementById("navInventory").addEventListener("click", () => showInventory("all"));
+document.getElementById("navNewVehicle").addEventListener("click", showNewVehicle);
+document.getElementById("navReservations").addEventListener("click", showReservations);
+document.getElementById("navLeads").addEventListener("click", showLeads);
+document.getElementById("navService").addEventListener("click", showService);
+document.getElementById("navManage").addEventListener("click", showSalesTeam);
+document.getElementById("navSalesTeam").addEventListener("click", showSalesTeam);
+document.getElementById("navDocuments").addEventListener("click", showDocuments);
+document.getElementById("svcStatusFilter").addEventListener("change", renderService);
+document.getElementById("dashViewReporting").addEventListener("click", showReporting);
+document.getElementById("crumbSection").addEventListener("click", () => {
+  if(currentView === "inventory") showInventory("all");
+  else if(currentView === "reservations") showReservations();
+  else if(currentView === "leads") showLeads();
+  else if(currentView === "service") showService();
+  else if(currentView === "salesTeam" || currentView === "documents") showSalesTeam();
+});
+document.getElementById("cancelNewVehicle").addEventListener("click", () => showInventory("all"));
+document.getElementById("cancelNewVehicle2").addEventListener("click", () => showInventory("all"));
+
+document.getElementById("addForm").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const newCar = {
+    id: idCounter++,
+    make: document.getElementById("f_make").value.trim(),
+    model: document.getElementById("f_model").value.trim(),
+    trim: document.getElementById("f_trim").value.trim(),
+    year: parseInt(document.getElementById("f_year").value, 10),
+    price: parseInt(document.getElementById("f_price").value, 10),
+    mileage: parseInt(document.getElementById("f_mileage").value, 10),
+    color: document.getElementById("f_color").value.trim() || "Unlisted",
+    status: document.querySelector('input[name="f_status"]:checked').value,
+    vin: "DEMO" + Math.random().toString(36).slice(2, 12).toUpperCase(),
+    daysOnLot: 0,
+    fuel: document.getElementById("f_fuel").value,
+    transmission: document.getElementById("f_transmission").value,
+    bodyType: document.getElementById("f_bodytype").value,
+    exporter: document.getElementById("f_exporter").value.trim() || undefined,
+    purchasePrice: document.getElementById("f_purchasePrice").value ? parseInt(document.getElementById("f_purchasePrice").value, 10) : undefined,
+  };
+  cars.unshift(newCar);
+  e.target.reset();
+  showToast("Vehicle added to inventory");
+  showInventory("all");
+});
+
+document.getElementById("searchInput").addEventListener("input", render);
+document.getElementById("statusFilter").addEventListener("change", () => {
+  const key = document.getElementById("statusFilter").value;
+  const [title, crumb, navId] = INV_TITLES[key] || INV_TITLES.all;
+  document.getElementById("invPageTitle").textContent = title;
+  setBreadcrumb("INVENTORY", crumb);
+  setActiveNav(["navInventory", navId]);
+  render();
+});
+document.getElementById("sortSelect").addEventListener("change", render);
+document.getElementById("resetBtn").addEventListener("click", () => {
+  loadSeed();
+  refreshCurrentView();
+  showToast("Demo data reset");
+});
+
+document.getElementById("resSearch").addEventListener("input", renderReservations);
+document.getElementById("resStatusFilter").addEventListener("change", renderReservations);
+
+// ---------- Toast + non-functional nav ----------
+let toastTimer = null;
+function showToast(msg){
+  const toast = document.getElementById("toast");
+  toast.textContent = msg;
+  toast.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove("show"), 2200);
+}
+
+document.querySelectorAll("[data-toast]").forEach(el => {
+  el.addEventListener("click", () => showToast(el.dataset.toast));
+});
+document.getElementById("settingsBtn").addEventListener("click", () => showToast("Settings — demo only"));
+
+document.getElementById("exporterList").innerHTML = EXPORTERS.map(x => `<option value="${x}"></option>`).join("");
+
+loadSeed();
+render();
+showDashboard();
+</script>
+
+</body>
+</html>
