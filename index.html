@@ -378,6 +378,10 @@
     font-size:11.5px; font-weight:700; letter-spacing:1px; text-transform:uppercase;
     color:var(--muted); margin:0 0 16px;
   }
+  .panel-title-lg{
+    font-family:Georgia,"Times New Roman",serif; font-weight:400; font-size:19px;
+    color:var(--navy); margin:28px 0 14px; padding-top:6px; border-top:1px solid var(--border);
+  }
   .field-grid{
     display:grid;
     grid-template-columns:repeat(4,1fr);
@@ -973,6 +977,7 @@
     <section class="view" id="reportingView">
       <div class="content-header">
         <h1 class="page-title">Reporting</h1>
+        <button class="btn-ghost" id="exportTaxCsvBtn">⬇ Export Tax Summary (CSV)</button>
       </div>
 
       <div class="stats-bar">
@@ -998,6 +1003,59 @@
             <thead><tr><th>Make</th><th>Units</th><th>Avg Days</th><th>Revenue</th></tr></thead>
             <tbody id="topMakesBody"></tbody>
           </table>
+        </div>
+      </div>
+
+      <div class="panel-title-lg">Profit &amp; Revenue (Current Fleet)</div>
+      <div class="stats-bar">
+        <div class="stat-card"><div class="label">Realized Revenue</div><div class="value" id="repRevenue">—</div></div>
+        <div class="stat-card"><div class="label">Cost of Goods Sold</div><div class="value" id="repCogs">—</div></div>
+        <div class="stat-card"><div class="label">Gross Profit</div><div class="value" id="repGrossProfit">—</div></div>
+        <div class="stat-card"><div class="label">Gross Margin</div><div class="value" id="repGrossMargin">—</div></div>
+      </div>
+
+      <div class="panel res-panel">
+        <div class="panel-title" style="padding:18px 24px 0;">Recent Vehicle Sales</div>
+        <table class="report-table res-table static-table">
+          <thead><tr><th>Vehicle</th><th>Sold (Est.)</th><th>Agent</th><th style="text-align:right;">Revenue</th><th style="text-align:right;">Cost</th><th style="text-align:right;">Margin</th></tr></thead>
+          <tbody id="recentSalesBody"></tbody>
+        </table>
+      </div>
+
+      <div class="panel-title-lg">Import Report</div>
+      <div class="stats-bar">
+        <div class="stat-card"><div class="label">Total Imports</div><div class="value" id="repImportCount">—</div></div>
+        <div class="stat-card"><div class="label">In Transit / Customs</div><div class="value" id="repImportActive">—</div></div>
+        <div class="stat-card"><div class="label">Total Landed Cost</div><div class="value" id="repImportValue">—</div></div>
+        <div class="stat-card"><div class="label">Customs Duty Paid</div><div class="value" id="repImportDuty">—</div></div>
+      </div>
+      <div class="panel">
+        <div class="panel-title">Import Spend by Exporter</div>
+        <div id="importByExporter"></div>
+      </div>
+
+      <div class="panel-title-lg">Sales Agent Performance</div>
+      <div class="panel res-panel">
+        <table class="report-table res-table static-table">
+          <thead><tr><th>Agent</th><th style="text-align:right;">Units (Fleet)</th><th style="text-align:right;">Revenue</th><th style="text-align:right;">Commission Earned</th><th style="text-align:right;">Conversion</th></tr></thead>
+          <tbody id="agentReportBody"></tbody>
+        </table>
+      </div>
+
+      <div class="panel-title-lg">Tax Deductions &amp; Filing Summary</div>
+      <div class="dash-columns">
+        <div class="panel">
+          <div class="panel-title">Estimated Deductible Expenses</div>
+          <table class="report-table">
+            <tbody id="taxDeductionsBody"></tbody>
+          </table>
+        </div>
+        <div class="panel">
+          <div class="panel-title">Tax Filing Summary</div>
+          <table class="report-table">
+            <tbody id="taxSummaryBody"></tbody>
+          </table>
+          <div class="dash-sub" style="margin-top:10px;">Estimate for demo purposes only — not tax advice. Export the CSV for a full transaction-level breakdown to hand to your accountant.</div>
         </div>
       </div>
     </section>
@@ -1949,6 +2007,187 @@ function renderReporting(){
       <td>${fmtMoney(m.revenue)}</td>
     </tr>
   `).join("");
+
+  renderProfitAndTaxReports();
+}
+
+function soldDateFor(car){
+  const d = new Date();
+  d.setDate(d.getDate() - (car.daysOnLot || 0));
+  return d;
+}
+
+function agentCommissionForCar(car){
+  if(!car.assignedRep) return 0;
+  return Math.round(car.price * repCommissionRate(car.assignedRep));
+}
+
+function renderProfitAndTaxReports(){
+  const soldCars = cars.filter(c => c.status === "Sold");
+  const revenue = soldCars.reduce((s,c) => s + c.price, 0);
+  const cogs = soldCars.reduce((s,c) => s + (c.purchasePrice || 0), 0);
+  const grossProfit = revenue - cogs;
+  const grossMarginPct = revenue ? Math.round((grossProfit / revenue) * 1000) / 10 : 0;
+
+  document.getElementById("repRevenue").textContent = fmtMoney(revenue);
+  document.getElementById("repCogs").textContent = fmtMoney(cogs);
+  document.getElementById("repGrossProfit").textContent = fmtMoney(grossProfit);
+  document.getElementById("repGrossMargin").textContent = grossMarginPct + "%";
+
+  const recentSales = [...soldCars].sort((a,b) => a.daysOnLot - b.daysOnLot);
+  document.getElementById("recentSalesBody").innerHTML = recentSales.map(c => {
+    const margin = c.price - (c.purchasePrice || 0);
+    return `
+      <tr>
+        <td><strong>${c.year} ${c.make} ${c.model}</strong></td>
+        <td>${soldDateFor(c).toLocaleDateString("en-US", { month:"short", day:"numeric" })}</td>
+        <td>${c.assignedRep || "Unassigned"}</td>
+        <td style="text-align:right;">${fmtMoney(c.price)}</td>
+        <td style="text-align:right;">${c.purchasePrice != null ? fmtMoney(c.purchasePrice) : "—"}</td>
+        <td style="text-align:right;font-weight:700;color:${margin >= 0 ? "var(--green)" : "var(--red)"};">${fmtMoney(margin)}</td>
+      </tr>
+    `;
+  }).join("") || `<tr><td colspan="6" class="dash-sub" style="padding:16px;">No vehicles sold yet.</td></tr>`;
+
+  const importCount = importsData.length;
+  const importActive = importsData.filter(i => i.stage !== "Cleared" && i.stage !== "At Dealership").length;
+  const importValue = importsData.reduce((s,i) => s + importLandedCost(i), 0);
+  const customsDutyTotal = importsData.reduce((s,i) => s + i.customsDuty, 0);
+  const portChargesTotal = importsData.reduce((s,i) => s + i.portCharges, 0);
+  document.getElementById("repImportCount").textContent = importCount;
+  document.getElementById("repImportActive").textContent = importActive;
+  document.getElementById("repImportValue").textContent = fmtMoney(importValue);
+  document.getElementById("repImportDuty").textContent = fmtMoney(customsDutyTotal);
+
+  const byExporter = {};
+  importsData.forEach(i => { byExporter[i.exporter] = (byExporter[i.exporter] || 0) + importLandedCost(i); });
+  const exporterEntries = Object.entries(byExporter).sort((a,b) => b[1] - a[1]);
+  const maxExporterSpend = Math.max(...exporterEntries.map(e => e[1]), 1);
+  document.getElementById("importByExporter").innerHTML = exporterEntries.map(([name, amt]) => `
+    <div class="type-row">
+      <div class="type-head"><span>${name}</span><span><b>${fmtMoney(amt)}</b></span></div>
+      <div class="type-track"><div class="type-fill" style="width:${Math.round((amt/maxExporterSpend)*100)}%;"></div></div>
+    </div>
+  `).join("");
+
+  document.getElementById("agentReportBody").innerHTML = salesReps.map(rep => {
+    const repSold = cars.filter(c => c.assignedRep === rep.name && c.status === "Sold");
+    const repRevenue = repSold.reduce((s,c) => s + c.price, 0);
+    const repCommission = repSold.reduce((s,c) => s + agentCommissionForCar(c), 0);
+    const repLeads = leadsData.filter(l => l.rep === rep.name);
+    const repClosed = repLeads.filter(l => l.stage === "Won" || l.stage === "Lost");
+    const repWon = repLeads.filter(l => l.stage === "Won");
+    const conversion = repClosed.length ? Math.round((repWon.length / repClosed.length) * 100) + "%" : "—";
+    return `
+      <tr>
+        <td><strong>${rep.name}</strong></td>
+        <td style="text-align:right;">${repSold.length}</td>
+        <td style="text-align:right;">${fmtMoney(repRevenue)}</td>
+        <td style="text-align:right;font-weight:700;color:var(--green);">${fmtMoney(repCommission)}</td>
+        <td style="text-align:right;">${conversion}</td>
+      </tr>
+    `;
+  }).join("");
+
+  const serviceCostsTotal = serviceTickets.reduce((s,t) => s + t.cost, 0);
+  const commissionsTotal = soldCars.reduce((s,c) => s + agentCommissionForCar(c), 0);
+  const totalDeductions = customsDutyTotal + portChargesTotal + serviceCostsTotal + commissionsTotal;
+
+  document.getElementById("taxDeductionsBody").innerHTML = `
+    <tr><td>Customs Duty Paid</td><td style="text-align:right;">${fmtMoney(customsDutyTotal)}</td></tr>
+    <tr><td>Port &amp; Wharf Charges</td><td style="text-align:right;">${fmtMoney(portChargesTotal)}</td></tr>
+    <tr><td>Service &amp; Reconditioning Costs</td><td style="text-align:right;">${fmtMoney(serviceCostsTotal)}</td></tr>
+    <tr><td>Sales Commissions Paid</td><td style="text-align:right;">${fmtMoney(commissionsTotal)}</td></tr>
+    <tr><td><strong>Total Deductible Expenses</strong></td><td style="text-align:right;"><strong>${fmtMoney(totalDeductions)}</strong></td></tr>
+  `;
+
+  const netTaxable = grossProfit - totalDeductions;
+  document.getElementById("taxSummaryBody").innerHTML = `
+    <tr><td>Total Revenue</td><td style="text-align:right;">${fmtMoney(revenue)}</td></tr>
+    <tr><td>Cost of Goods Sold</td><td style="text-align:right;">${fmtMoney(cogs)}</td></tr>
+    <tr><td>Gross Profit</td><td style="text-align:right;">${fmtMoney(grossProfit)}</td></tr>
+    <tr><td>Total Deductible Expenses</td><td style="text-align:right;">(${fmtMoney(totalDeductions)})</td></tr>
+    <tr><td><strong>Net Taxable Income (Est.)</strong></td><td style="text-align:right;color:${netTaxable >= 0 ? "var(--green)" : "var(--red)"};"><strong>${fmtMoney(netTaxable)}</strong></td></tr>
+  `;
+}
+
+function csvEscape(val){
+  const s = String(val ?? "");
+  return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+}
+
+function exportTaxSummaryCsv(){
+  const soldCars = cars.filter(c => c.status === "Sold");
+  const revenue = soldCars.reduce((s,c) => s + c.price, 0);
+  const cogs = soldCars.reduce((s,c) => s + (c.purchasePrice || 0), 0);
+  const grossProfit = revenue - cogs;
+  const customsDutyTotal = importsData.reduce((s,i) => s + i.customsDuty, 0);
+  const portChargesTotal = importsData.reduce((s,i) => s + i.portCharges, 0);
+  const serviceCostsTotal = serviceTickets.reduce((s,t) => s + t.cost, 0);
+  const commissionsTotal = soldCars.reduce((s,c) => s + agentCommissionForCar(c), 0);
+  const totalDeductions = customsDutyTotal + portChargesTotal + serviceCostsTotal + commissionsTotal;
+  const netTaxable = grossProfit - totalDeductions;
+
+  const rows = [];
+  rows.push(["Delamor Car Rentals and Imports — Tax Summary Export"]);
+  rows.push([`Generated ${new Date().toLocaleDateString("en-US", { year:"numeric", month:"long", day:"numeric" })}`]);
+  rows.push([]);
+  rows.push(["SUMMARY"]);
+  rows.push(["Metric", "Amount"]);
+  rows.push(["Total Revenue", revenue]);
+  rows.push(["Cost of Goods Sold", cogs]);
+  rows.push(["Gross Profit", grossProfit]);
+  rows.push(["Customs Duty Paid", customsDutyTotal]);
+  rows.push(["Port & Wharf Charges", portChargesTotal]);
+  rows.push(["Service & Reconditioning Costs", serviceCostsTotal]);
+  rows.push(["Sales Commissions Paid", commissionsTotal]);
+  rows.push(["Total Deductible Expenses", totalDeductions]);
+  rows.push(["Net Taxable Income (Est.)", netTaxable]);
+  rows.push([]);
+
+  rows.push(["VEHICLE SALES"]);
+  rows.push(["Vehicle", "VIN", "Sold Date (Est.)", "Agent", "Revenue", "Cost", "Margin"]);
+  soldCars.forEach(c => {
+    rows.push([
+      `${c.year} ${c.make} ${c.model}`, c.vin,
+      soldDateFor(c).toLocaleDateString("en-US"),
+      c.assignedRep || "Unassigned",
+      c.price, c.purchasePrice || 0, c.price - (c.purchasePrice || 0),
+    ]);
+  });
+  rows.push([]);
+
+  rows.push(["IMPORT CHARGES"]);
+  rows.push(["Vehicle", "Exporter", "Bill of Lading", "Purchase Price", "Port Charges", "Customs Duty", "Landed Cost"]);
+  importsData.forEach(i => {
+    rows.push([i.vehicle, i.exporter, i.billOfLading, i.purchasePrice, i.portCharges, i.customsDuty, importLandedCost(i)]);
+  });
+  rows.push([]);
+
+  rows.push(["SERVICE & RECONDITIONING COSTS"]);
+  rows.push(["Vehicle", "Service Type", "Technician", "Date", "Cost"]);
+  serviceTickets.forEach(t => {
+    rows.push([t.vehicle, t.type, t.tech, fmtDate(t.dateIn), t.cost]);
+  });
+  rows.push([]);
+
+  rows.push(["COMMISSIONS PAID"]);
+  rows.push(["Vehicle", "Agent", "Sale Price", "Commission Rate", "Commission Paid"]);
+  soldCars.filter(c => c.assignedRep).forEach(c => {
+    rows.push([`${c.year} ${c.make} ${c.model}`, c.assignedRep, c.price, `${Math.round(repCommissionRate(c.assignedRep)*1000)/10}%`, agentCommissionForCar(c)]);
+  });
+
+  const csv = rows.map(r => r.map(csvEscape).join(",")).join("\n");
+  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `delamor-tax-summary-${new Date().toISOString().slice(0,10)}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  showToast("Tax summary CSV downloaded");
 }
 
 // ---------- Leads / Sales Pipeline ----------
@@ -2572,6 +2811,7 @@ document.getElementById("paySearch").addEventListener("input", renderPayments);
 document.getElementById("payDirectionFilter").addEventListener("change", renderPayments);
 document.getElementById("payStatusFilter").addEventListener("change", renderPayments);
 document.getElementById("dashViewReporting").addEventListener("click", showReporting);
+document.getElementById("exportTaxCsvBtn").addEventListener("click", exportTaxSummaryCsv);
 document.getElementById("crumbSection").addEventListener("click", () => {
   if(currentView === "inventory") showInventory("all");
   else if(currentView === "reservations") showReservations();
