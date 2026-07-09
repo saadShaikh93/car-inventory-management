@@ -572,6 +572,37 @@
 
   .public-footer{background:var(--navy); color:rgba(255,255,255,0.65); text-align:center; padding:22px 24px; font-size:11.5px;}
 
+  /* ---------- Invoice ---------- */
+  .invoice-view{display:none; flex:1; width:100%; min-height:100vh; background:#e8ebef; padding:28px 24px 60px;}
+  .invoice-view.active{display:block;}
+  .invoice-toolbar{max-width:820px; margin:0 auto 18px; display:flex; justify-content:space-between; align-items:center;}
+  .invoice-sheet{
+    max-width:820px; margin:0 auto; background:#fff; border-radius:10px;
+    box-shadow:0 10px 30px rgba(15,27,45,0.1); padding:44px 48px;
+  }
+  .invoice-head{display:flex; justify-content:space-between; align-items:flex-start; border-bottom:2px solid var(--navy); padding-bottom:20px; margin-bottom:24px;}
+  .invoice-brand{display:flex; align-items:center; gap:12px;}
+  .invoice-meta{text-align:right; font-size:13px; color:var(--text); line-height:1.6;}
+  .invoice-title{font-family:Georgia,"Times New Roman",serif; font-size:24px; color:var(--navy); letter-spacing:1px;}
+  .invoice-parties{display:grid; grid-template-columns:1fr 1fr; gap:20px; font-size:13px; line-height:1.7; color:var(--text); margin-bottom:26px;}
+  .invoice-label{font-size:10.5px; font-weight:700; letter-spacing:0.6px; text-transform:uppercase; color:var(--muted); margin-bottom:5px;}
+  .invoice-strong{font-weight:700; color:var(--navy); font-size:14px;}
+  .invoice-table{width:100%; border-collapse:collapse; font-size:13px; margin-bottom:20px;}
+  .invoice-table th{text-align:left; font-size:10.5px; text-transform:uppercase; letter-spacing:0.5px; color:var(--muted); padding:9px 6px; border-bottom:2px solid var(--navy);}
+  .invoice-table td{padding:12px 6px; border-bottom:1px solid var(--border); vertical-align:top;}
+  .invoice-totals{max-width:280px; margin-left:auto; font-size:13.5px;}
+  .invoice-totals > div{display:flex; justify-content:space-between; padding:7px 0; color:var(--text);}
+  .invoice-total-due{border-top:2px solid var(--navy); margin-top:6px; padding-top:10px !important; font-weight:700; font-size:16px; color:var(--navy);}
+  .invoice-footer{margin-top:34px; padding-top:16px; border-top:1px solid var(--border); font-size:10.5px; color:var(--muted); line-height:1.6;}
+
+  @media print{
+    .no-print{display:none !important;}
+    body *{visibility:hidden;}
+    .invoice-view, .invoice-view *{visibility:visible;}
+    .invoice-view{position:absolute; top:0; left:0; width:100%; padding:0; background:#fff;}
+    .invoice-sheet{box-shadow:none; max-width:100%;}
+  }
+
   /* ---------- Leads / Kanban ---------- */
   .kanban{display:flex; gap:14px; overflow-x:auto; padding-bottom:8px; align-items:flex-start;}
   .kanban-col{flex:1; min-width:210px; background:var(--field-bg); border-radius:10px; padding:12px;}
@@ -1015,8 +1046,8 @@
       </div>
 
       <div class="panel res-panel">
-        <div class="panel-title" style="padding:18px 24px 0;">Recent Vehicle Sales</div>
-        <table class="report-table res-table static-table">
+        <div class="panel-title" style="padding:18px 24px 0;">Recent Vehicle Sales <span style="font-weight:400; text-transform:none; letter-spacing:0;">— click a row to view its invoice</span></div>
+        <table class="report-table res-table">
           <thead><tr><th>Vehicle</th><th>Sold (Est.)</th><th>Agent</th><th style="text-align:right;">Revenue</th><th style="text-align:right;">Cost</th><th style="text-align:right;">Margin</th></tr></thead>
           <tbody id="recentSalesBody"></tbody>
         </table>
@@ -1361,6 +1392,15 @@
   </div>
 </div>
 
+<!-- ===== Invoice view (printable) ===== -->
+<div class="invoice-view" id="invoiceView">
+  <div class="invoice-toolbar no-print">
+    <button class="public-back" id="closeInvoiceBtn" style="position:static;">← Back to Fleet Manager</button>
+    <button class="btn-mint" id="printInvoiceBtn" style="box-shadow:none;">🖨 Print / Save as PDF</button>
+  </div>
+  <div id="invoiceBody"></div>
+</div>
+
 <!-- Detail Modal (shared: vehicle detail / reservation detail) -->
 <div class="overlay" id="detailOverlay">
   <div class="modal" id="detailModal"></div>
@@ -1380,27 +1420,27 @@ const seedCars = [
   { make:"Honda", model:"CR-V", trim:"EX-L", year:2023, price:29875, purchasePrice:22600, exporter:"BE FORWARD", mileage:8900, color:"Platinum White", status:"Available", vin:"7FARW2H85PE234567", daysOnLot:18, fuel:"Gasoline", transmission:"Automatic", bodyType:"suv", image:"https://images.unsplash.com/photo-1519641471654-76ce0107ad1b" },
   { make:"Ford", model:"F-150", trim:"Lariat", year:2022, price:41200, purchasePrice:31500, exporter:"Copart Export", mileage:24500, color:"Agate Black", status:"Reserved", vin:"1FTFW1E53NFA34567", daysOnLot:32, fuel:"Gasoline", transmission:"Automatic", bodyType:"truck", assignedRep:"Marcus Lee" },
   { make:"Tesla", model:"Model 3", trim:"Long Range", year:2024, price:44990, purchasePrice:35200, exporter:"IAA International", mileage:600, color:"Deep Blue Metallic", status:"Available", vin:"5YJ3E1EA1PF456789", daysOnLot:3, fuel:"Electric", transmission:"Automatic", bodyType:"sedan" },
-  { make:"BMW", model:"3 Series", trim:"330i", year:2021, price:27800, purchasePrice:20900, exporter:"Manheim Export Services", mileage:31200, color:"Alpine White", status:"Sold", vin:"WBA5R1C50MFH56789", daysOnLot:61, fuel:"Gasoline", transmission:"Automatic", bodyType:"sedan", assignedRep:"Diego Alvarez" },
+  { make:"BMW", model:"3 Series", trim:"330i", year:2021, price:27800, purchasePrice:20900, exporter:"Manheim Export Services", mileage:31200, color:"Alpine White", status:"Sold", vin:"WBA5R1C50MFH56789", daysOnLot:61, fuel:"Gasoline", transmission:"Automatic", bodyType:"sedan", assignedRep:"Diego Alvarez", saleInfo:{ invoiceNumber:"INV-2081", customerName:"Tyler Brooks", customerEmail:"tyler.brooks@example.com", customerPhone:"(720) 555-2341", paymentMethod:"Wire Transfer", amountPaid:27950 } },
   { make:"Chevrolet", model:"Equinox", trim:"LT", year:2023, price:26340, purchasePrice:19800, exporter:"US Auto Wholesale Direct", mileage:14100, color:"Summit White", status:"Available", vin:"3GNAXUEV2PS678901", daysOnLot:11, fuel:"Gasoline", transmission:"Automatic", bodyType:"suv" },
   { make:"Subaru", model:"Outback", trim:"Limited", year:2022, price:28995, purchasePrice:21700, exporter:"SBT Japan", mileage:19800, color:"Wilderness Green", status:"Available", vin:"4S4BTGND2N3789012", daysOnLot:9, fuel:"Gasoline", transmission:"Automatic", bodyType:"suv" },
   { make:"Audi", model:"Q5", trim:"Premium Plus", year:2023, price:47650, purchasePrice:36900, exporter:"Copart Export", mileage:6200, color:"Glacier White", status:"Reserved", vin:"WA1BNAFY5PD890123", daysOnLot:14, fuel:"Gasoline", transmission:"Automatic", bodyType:"suv", assignedRep:"Priya Shah" },
-  { make:"Mazda", model:"CX-5", trim:"Grand Touring", year:2021, price:24100, purchasePrice:17800, exporter:"BE FORWARD", mileage:38400, color:"Soul Red Crystal", status:"Sold", vin:"JM3KFBDM4M0901234", daysOnLot:74, fuel:"Gasoline", transmission:"Automatic", bodyType:"suv", assignedRep:"Priya Shah" },
+  { make:"Mazda", model:"CX-5", trim:"Grand Touring", year:2021, price:24100, purchasePrice:17800, exporter:"BE FORWARD", mileage:38400, color:"Soul Red Crystal", status:"Sold", vin:"JM3KFBDM4M0901234", daysOnLot:74, fuel:"Gasoline", transmission:"Automatic", bodyType:"suv", assignedRep:"Priya Shah", saleInfo:{ invoiceNumber:"INV-2082", customerName:"Andre Whyte", customerEmail:"andre.whyte@example.com", customerPhone:"(720) 555-3102", paymentMethod:"Bank Transfer", amountPaid:24250 } },
   { make:"Hyundai", model:"Elantra", trim:"SEL", year:2024, price:22350, purchasePrice:16600, exporter:"Yokohama Motor Trading", mileage:2100, color:"Shimmering Silver", status:"Available", vin:"5NPLM4AG4RH012345", daysOnLot:7, fuel:"Gasoline", transmission:"Automatic", bodyType:"sedan" },
   { make:"Jeep", model:"Grand Cherokee", trim:"Limited", year:2022, price:36780, purchasePrice:28100, exporter:"IAA International", mileage:22100, color:"Diamond Black", status:"Available", vin:"1C4RJFBG3NC123098", daysOnLot:21, fuel:"Gasoline", transmission:"Automatic", bodyType:"suv" },
   { make:"Kia", model:"Telluride", trim:"SX", year:2023, price:43990, purchasePrice:33500, exporter:"Manheim Export Services", mileage:9700, color:"Gravity Gray", status:"Reserved", vin:"5XYP5DHC5PG234109", daysOnLot:16, fuel:"Gasoline", transmission:"Automatic", bodyType:"suv", assignedRep:"Diego Alvarez" },
-  { make:"Volkswagen", model:"Tiguan", trim:"SE", year:2021, price:21900, purchasePrice:16200, exporter:"SBT Japan", mileage:41200, color:"Pure White", status:"Sold", vin:"3VV2B7AX5MM345210", daysOnLot:58, fuel:"Gasoline", transmission:"Automatic", bodyType:"suv", assignedRep:"Marcus Lee" },
+  { make:"Volkswagen", model:"Tiguan", trim:"SE", year:2021, price:21900, purchasePrice:16200, exporter:"SBT Japan", mileage:41200, color:"Pure White", status:"Sold", vin:"3VV2B7AX5MM345210", daysOnLot:58, fuel:"Gasoline", transmission:"Automatic", bodyType:"suv", assignedRep:"Marcus Lee", saleInfo:{ invoiceNumber:"INV-2083", customerName:"Kimberly Reid", customerEmail:"kimberly.reid@example.com", customerPhone:"(720) 555-3187", paymentMethod:"Cash", amountPaid:22050 } },
   { make:"Nissan", model:"Rogue", trim:"SV", year:2024, price:27430, purchasePrice:20600, exporter:"BE FORWARD", mileage:1800, color:"Boulder Gray", status:"Available", vin:"5N1AT3BB5RC456321", daysOnLot:4, fuel:"Gasoline", transmission:"Automatic", bodyType:"suv" },
   { make:"Lexus", model:"RX 350", trim:"F Sport", year:2023, price:52100, purchasePrice:40800, exporter:"Copart Export", mileage:5400, color:"Ultra White", status:"Available", vin:"2T2HZMDA5PC567432", daysOnLot:12, fuel:"Gasoline", transmission:"Automatic", bodyType:"suv" },
 
   { make:"Porsche", model:"Panamera", trim:"Turbo S", year:2023, price:118500, purchasePrice:96000, exporter:"Manheim Export Services", mileage:8200, color:"Jet Black Metallic", status:"Available", vin:"WP0AF2A79PL123456", daysOnLot:6, fuel:"Gasoline", transmission:"Automatic", bodyType:"sedan", image:"https://images.unsplash.com/photo-1503376780353-7e6692767b70" },
   { make:"Chevrolet", model:"Camaro", trim:"SS", year:2022, price:42300, purchasePrice:32700, exporter:"IAA International", mileage:15600, color:"Riverside Blue", status:"Available", vin:"1G1FF1R70N0123457", daysOnLot:19, fuel:"Gasoline", transmission:"Automatic", bodyType:"sedan", image:"https://images.unsplash.com/photo-1552519507-da3b142c6e3d" },
-  { make:"Ford", model:"Mustang", trim:"GT Premium", year:2023, price:48900, purchasePrice:37200, exporter:"Copart Export", mileage:6100, color:"Shadow Black", status:"Sold", vin:"1FA6P8CF5P5123458", daysOnLot:45, fuel:"Gasoline", transmission:"Automatic", bodyType:"sedan", image:"https://images.unsplash.com/photo-1494905998402-395d579af36f", assignedRep:"Diego Alvarez" },
+  { make:"Ford", model:"Mustang", trim:"GT Premium", year:2023, price:48900, purchasePrice:37200, exporter:"Copart Export", mileage:6100, color:"Shadow Black", status:"Sold", vin:"1FA6P8CF5P5123458", daysOnLot:45, fuel:"Gasoline", transmission:"Automatic", bodyType:"sedan", image:"https://images.unsplash.com/photo-1494905998402-395d579af36f", assignedRep:"Diego Alvarez", saleInfo:{ invoiceNumber:"INV-2084", customerName:"Damian Clarke", customerEmail:"damian.clarke@example.com", customerPhone:"(720) 555-3256", paymentMethod:"Credit Card", amountPaid:49050 } },
   { make:"Nissan", model:"GT-R", trim:"Premium", year:2022, price:118900, purchasePrice:92500, exporter:"US Auto Wholesale Direct", mileage:9800, color:"Pearl White", status:"Available", vin:"JN1AR5EF5NM123459", daysOnLot:10, fuel:"Gasoline", transmission:"Automatic", bodyType:"sedan", image:"https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7" },
   { make:"BMW", model:"M4", trim:"Competition", year:2023, price:84300, purchasePrice:66800, exporter:"Manheim Export Services", mileage:5600, color:"Brooklyn Gray", status:"Reserved", vin:"WBS83CJ0XPFL23460", daysOnLot:15, fuel:"Gasoline", transmission:"Automatic", bodyType:"sedan", image:"https://images.unsplash.com/photo-1580273916550-e323be2ae537", assignedRep:"Jenna Park" },
-  { make:"Mercedes-Benz", model:"AMG GT", trim:"Base", year:2022, price:132700, purchasePrice:104000, exporter:"IAA International", mileage:7300, color:"Jupiter Red", status:"Sold", vin:"WDDYJ7JA5NA123461", daysOnLot:52, fuel:"Gasoline", transmission:"Automatic", bodyType:"sedan", image:"https://images.unsplash.com/photo-1553440569-bcc63803a83d", assignedRep:"Jenna Park" },
+  { make:"Mercedes-Benz", model:"AMG GT", trim:"Base", year:2022, price:132700, purchasePrice:104000, exporter:"IAA International", mileage:7300, color:"Jupiter Red", status:"Sold", vin:"WDDYJ7JA5NA123461", daysOnLot:52, fuel:"Gasoline", transmission:"Automatic", bodyType:"sedan", image:"https://images.unsplash.com/photo-1553440569-bcc63803a83d", assignedRep:"Jenna Park", saleInfo:{ invoiceNumber:"INV-2085", customerName:"Natalie Fenton", customerEmail:"natalie.fenton@example.com", customerPhone:"(720) 555-3319", paymentMethod:"Wire Transfer", amountPaid:132850 } },
   { make:"Lamborghini", model:"Huracán", trim:"EVO", year:2023, price:268000, purchasePrice:219000, exporter:"Copart Export", mileage:3100, color:"Giallo Inti", status:"Available", vin:"ZHWUC1ZF9PLA23462", daysOnLot:8, fuel:"Gasoline", transmission:"Automatic", bodyType:"sedan", image:"https://images.unsplash.com/photo-1511919884226-fd3cad34687c" },
   { make:"Ford", model:"Expedition", trim:"Platinum", year:2023, price:58400, purchasePrice:44600, exporter:"BE FORWARD", mileage:11300, color:"Oxford White", status:"Reserved", vin:"1FMJK1KT5PEA23463", daysOnLot:13, fuel:"Gasoline", transmission:"Automatic", bodyType:"suv", image:"https://images.unsplash.com/photo-1533473359331-0135ef1b58bf", assignedRep:"Chris Bailey" },
-  { make:"Mercedes-Benz", model:"G63 AMG", trim:"Base", year:2023, price:178500, purchasePrice:141000, exporter:"US Auto Wholesale Direct", mileage:6700, color:"Iridium Silver", status:"Sold", vin:"W1NYC7HJ5PX123464", daysOnLot:67, fuel:"Gasoline", transmission:"Automatic", bodyType:"suv", image:"https://images.unsplash.com/photo-1520031441872-265e4ff70366", assignedRep:"Chris Bailey" },
+  { make:"Mercedes-Benz", model:"G63 AMG", trim:"Base", year:2023, price:178500, purchasePrice:141000, exporter:"US Auto Wholesale Direct", mileage:6700, color:"Iridium Silver", status:"Sold", vin:"W1NYC7HJ5PX123464", daysOnLot:67, fuel:"Gasoline", transmission:"Automatic", bodyType:"suv", image:"https://images.unsplash.com/photo-1520031441872-265e4ff70366", assignedRep:"Chris Bailey", saleInfo:{ invoiceNumber:"INV-2086", customerName:"Richard Palmer", customerEmail:"richard.palmer@example.com", customerPhone:"(720) 555-3374", paymentMethod:"Wire Transfer", amountPaid:178650 } },
   { make:"BMW", model:"7 Series", trim:"750i xDrive", year:2022, price:76500, purchasePrice:59800, exporter:"SBT Japan", mileage:22100, color:"Frozen Silver", status:"Available", vin:"WBA7F2C50NG123465", daysOnLot:4, fuel:"Gasoline", transmission:"Automatic", bodyType:"sedan", image:"https://images.unsplash.com/photo-1601362840469-51e4d8d58785" },
 ];
 
@@ -1731,16 +1771,23 @@ function openDetail(id){
     </div>
     ${acquisitionBlock(car)}
     <div class="form-actions">
-      <button type="button" class="btn-secondary" id="markSold">Mark as Sold</button>
+      ${car.status === "Sold"
+        ? (car.saleInfo ? '<button type="button" class="btn-secondary" id="viewInvoice">View / Print Invoice</button>' : "")
+        : '<button type="button" class="btn-secondary" id="markSold">Mark as Sold</button>'}
       <button type="button" class="btn-secondary" id="deleteCar">Remove</button>
     </div>
   `;
   document.getElementById("detailOverlay").classList.add("open");
   document.getElementById("detailClose").addEventListener("click", closeDetail);
-  document.getElementById("markSold").addEventListener("click", () => {
-    car.status = "Sold";
+  const markSoldBtn = document.getElementById("markSold");
+  if(markSoldBtn) markSoldBtn.addEventListener("click", () => {
     closeDetail();
-    refreshCurrentView();
+    openCompleteSaleForm(id);
+  });
+  const viewInvoiceBtn = document.getElementById("viewInvoice");
+  if(viewInvoiceBtn) viewInvoiceBtn.addEventListener("click", () => {
+    closeDetail();
+    showInvoiceView(id);
   });
   document.getElementById("deleteCar").addEventListener("click", () => {
     cars = cars.filter(c => c.id !== id);
@@ -1756,6 +1803,181 @@ function closeDetail(){
 document.getElementById("detailOverlay").addEventListener("click", (e) => {
   if(e.target.id === "detailOverlay") closeDetail();
 });
+
+// ---------- Complete Sale / Invoice ----------
+let invoiceCounter = 2101;
+
+function openCompleteSaleForm(id){
+  const car = cars.find(c => c.id === id);
+  if(!car) return;
+  const modal = document.getElementById("detailModal");
+  modal.innerHTML = `
+    <button class="modal-close" id="detailClose">✕</button>
+    <h2>Complete Sale</h2>
+    <div class="modal-sub">${car.year} ${car.make} ${car.model} · VIN ${car.vin}</div>
+    <div class="field-grid cols-2" style="margin-bottom:14px;">
+      <div class="field-box">
+        <label>Customer Name</label>
+        <input type="text" id="sale_customerName" required placeholder="e.g. Jordan Blake" />
+      </div>
+      <div class="field-box">
+        <label>Phone</label>
+        <input type="text" id="sale_customerPhone" placeholder="(720) 555-0100" />
+      </div>
+    </div>
+    <div class="field-grid cols-1" style="margin-bottom:14px;">
+      <div class="field-box">
+        <label>Email</label>
+        <input type="email" id="sale_customerEmail" placeholder="customer@email.com" />
+      </div>
+    </div>
+    <div class="field-grid cols-2" style="margin-bottom:14px;">
+      <div class="field-box">
+        <label>Final Sale Price</label>
+        <input type="number" id="sale_price" required min="0" value="${car.price}" />
+      </div>
+      <div class="field-box">
+        <label>Amount Paid Today</label>
+        <input type="number" id="sale_amountPaid" required min="0" value="${car.price}" />
+      </div>
+    </div>
+    <div class="field-grid cols-1">
+      <div class="field-box">
+        <label>Payment Method</label>
+        <select id="sale_paymentMethod">
+          <option>Bank Transfer</option>
+          <option>Wire Transfer</option>
+          <option>Credit Card</option>
+          <option>Cash</option>
+        </select>
+      </div>
+    </div>
+    <div id="saleFormError" style="display:none;color:var(--red);font-size:12px;margin-top:10px;">Please enter the customer's name and a valid sale price.</div>
+    <div class="form-actions">
+      <button type="button" class="btn-secondary" id="cancelCompleteSale">Cancel</button>
+      <button type="button" class="btn-mint" id="confirmCompleteSale" style="box-shadow:none;padding:9px 18px;font-size:13px;">Complete Sale &amp; Generate Invoice</button>
+    </div>
+  `;
+  document.getElementById("detailOverlay").classList.add("open");
+  document.getElementById("detailClose").addEventListener("click", closeDetail);
+  document.getElementById("cancelCompleteSale").addEventListener("click", () => openDetail(id));
+  document.getElementById("confirmCompleteSale").addEventListener("click", () => {
+    const customerName = document.getElementById("sale_customerName").value.trim();
+    const salePrice = parseInt(document.getElementById("sale_price").value, 10);
+    if(!customerName || !salePrice || salePrice < 0){
+      document.getElementById("saleFormError").style.display = "block";
+      return;
+    }
+    car.price = salePrice;
+    car.status = "Sold";
+    car.saleInfo = {
+      invoiceNumber: `INV-${invoiceCounter++}`,
+      customerName,
+      customerEmail: document.getElementById("sale_customerEmail").value.trim(),
+      customerPhone: document.getElementById("sale_customerPhone").value.trim(),
+      paymentMethod: document.getElementById("sale_paymentMethod").value,
+      amountPaid: parseInt(document.getElementById("sale_amountPaid").value, 10) || 0,
+      saleDate: new Date().toISOString(),
+    };
+    syncCarStatusFromReservations();
+    closeDetail();
+    refreshCurrentView();
+    showToast(`Sale completed — invoice ${car.saleInfo.invoiceNumber} generated`);
+    showInvoiceView(id);
+  });
+}
+
+const DOC_FEE = 150;
+
+function invoiceTotals(car){
+  const subtotal = car.price;
+  const total = subtotal + DOC_FEE;
+  const paid = car.saleInfo ? car.saleInfo.amountPaid : 0;
+  const balance = total - paid;
+  return { subtotal, docFee: DOC_FEE, total, paid, balance };
+}
+
+function renderInvoice(car){
+  const info = car.saleInfo;
+  const t = invoiceTotals(car);
+  const saleDate = info.saleDate ? new Date(info.saleDate) : soldDateFor(car);
+  document.getElementById("invoiceBody").innerHTML = `
+    <div class="invoice-sheet">
+      <div class="invoice-head">
+        <div class="invoice-brand">
+          <div class="topbar-mark" style="background:var(--navy); color:#fff;">DC</div>
+          <div>
+            <div style="font-weight:700; font-size:16px; color:var(--navy);">Delamor Car Rentals and Imports</div>
+            <div style="font-size:11.5px; color:var(--muted);">Church Pen, Old Harbour, St. Catherine, Jamaica</div>
+            <div style="font-size:11.5px; color:var(--muted);">876-432-6950 · autoalternatives.trading@hotmail.com</div>
+          </div>
+        </div>
+        <div class="invoice-meta">
+          <div class="invoice-title">INVOICE</div>
+          <div><b>${info.invoiceNumber}</b></div>
+          <div>${saleDate.toLocaleDateString("en-US", { year:"numeric", month:"long", day:"numeric" })}</div>
+        </div>
+      </div>
+
+      <div class="invoice-parties">
+        <div>
+          <div class="invoice-label">Bill To</div>
+          <div class="invoice-strong">${info.customerName}</div>
+          <div>${info.customerPhone || "—"}</div>
+          <div>${info.customerEmail || "—"}</div>
+        </div>
+        <div>
+          <div class="invoice-label">Sale Details</div>
+          <div>Payment Method: <b>${info.paymentMethod}</b></div>
+          <div>Salesperson: <b>${car.assignedRep || "House Account"}</b></div>
+          <div>Status: <b style="color:${t.balance <= 0 ? "var(--green)" : "var(--amber)"};">${t.balance <= 0 ? "Paid in Full" : "Balance Due"}</b></div>
+        </div>
+      </div>
+
+      <table class="invoice-table">
+        <thead><tr><th>Description</th><th>VIN</th><th style="text-align:right;">Amount</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>${car.year} ${car.make} ${car.model} ${car.trim || ""}<br><span style="color:var(--muted); font-size:11.5px;">${car.color} · ${car.mileage.toLocaleString()} mi · ${car.fuel}</span></td>
+            <td>${car.vin}</td>
+            <td style="text-align:right;">${fmtMoney(t.subtotal)}</td>
+          </tr>
+          <tr>
+            <td colspan="2">Documentation &amp; Administrative Fee</td>
+            <td style="text-align:right;">${fmtMoney(t.docFee)}</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="invoice-totals">
+        <div><span>Subtotal</span><span>${fmtMoney(t.subtotal + t.docFee)}</span></div>
+        <div><span>Amount Paid</span><span>${fmtMoney(t.paid)}</span></div>
+        <div class="invoice-total-due"><span>Balance Due</span><span>${fmtMoney(t.balance)}</span></div>
+      </div>
+
+      <div class="invoice-footer">
+        Thank you for your business. All sales are subject to Delamor Car Rentals and Imports' standard terms and conditions.
+        This invoice was generated automatically by the Delamor Fleet Manager system.
+      </div>
+    </div>
+  `;
+}
+
+function showInvoiceView(id){
+  const car = cars.find(c => c.id === id);
+  if(!car || !car.saleInfo) return;
+  renderInvoice(car);
+  document.querySelector(".sidebar").style.display = "none";
+  document.querySelector(".main-col").style.display = "none";
+  document.getElementById("publicSiteView").classList.remove("active");
+  document.getElementById("invoiceView").classList.add("active");
+}
+
+function closeInvoiceView(){
+  document.getElementById("invoiceView").classList.remove("active");
+  document.querySelector(".sidebar").style.display = "";
+  document.querySelector(".main-col").style.display = "";
+}
 
 // ---------- Reservations ----------
 function daysBetween(start, end){
@@ -2038,7 +2260,7 @@ function renderProfitAndTaxReports(){
   document.getElementById("recentSalesBody").innerHTML = recentSales.map(c => {
     const margin = c.price - (c.purchasePrice || 0);
     return `
-      <tr>
+      <tr data-car="${c.id}" ${c.saleInfo ? "" : 'style="cursor:default;"'}>
         <td><strong>${c.year} ${c.make} ${c.model}</strong></td>
         <td>${soldDateFor(c).toLocaleDateString("en-US", { month:"short", day:"numeric" })}</td>
         <td>${c.assignedRep || "Unassigned"}</td>
@@ -2048,6 +2270,10 @@ function renderProfitAndTaxReports(){
       </tr>
     `;
   }).join("") || `<tr><td colspan="6" class="dash-sub" style="padding:16px;">No vehicles sold yet.</td></tr>`;
+  document.querySelectorAll("#recentSalesBody tr[data-car]").forEach(row => {
+    const car = cars.find(c => c.id === parseInt(row.dataset.car, 10));
+    if(car && car.saleInfo) row.addEventListener("click", () => showInvoiceView(car.id));
+  });
 
   const importCount = importsData.length;
   const importActive = importsData.filter(i => i.stage !== "Cleared" && i.stage !== "At Dealership").length;
@@ -2804,6 +3030,8 @@ document.getElementById("navPayments").addEventListener("click", showPayments);
 document.getElementById("navImports").addEventListener("click", showImports);
 document.getElementById("viewPublicSiteBtn").addEventListener("click", showPublicSite);
 document.getElementById("backToAdminBtn").addEventListener("click", showAdminFromPublic);
+document.getElementById("closeInvoiceBtn").addEventListener("click", closeInvoiceView);
+document.getElementById("printInvoiceBtn").addEventListener("click", () => window.print());
 document.getElementById("pubSearch").addEventListener("input", renderPublicSite);
 document.getElementById("pubStatusFilter").addEventListener("change", renderPublicSite);
 document.getElementById("svcStatusFilter").addEventListener("change", renderService);
